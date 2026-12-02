@@ -1,9 +1,9 @@
 # Build an AI-Agent-Native Legal Professional Network
 
-[![Deploy to GitHub Pages](https://github.com/kiru6006/legal-professionals-agent/actions/workflows/deploy.yml/badge.svg)](https://github.com/kiru6006/legal-professionals-agent/actions/workflows/deploy.yml)
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-brightgreen?logo=github)](https://kiru6006.github.io/legal-professionals-agent/)
+[![Deploy to GitHub Pages](https://github.com/kiru6006/legal-professionals-network/actions/workflows/deploy.yml/badge.svg)](https://github.com/kiru6006/legal-professionals-network/actions/workflows/deploy.yml)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-brightgreen?logo=github)](https://kiru6006.github.io/legal-professionals-network/)
 
-> 🌐 **Live Public Web App**: [https://kiru6006.github.io/legal-professionals-agent/](https://kiru6006.github.io/legal-professionals-agent/)
+> 🌐 **Live Public Web App**: [https://kiru6006.github.io/legal-professionals-network/](https://kiru6006.github.io/legal-professionals-network/)
 >
 > 🚀 **Zero-Configuration Run**: The application works immediately in the browser via GitHub Pages with full client-side deterministic search, AI profile extraction, and authentic Tamil Nadu advocate directory seed data. It also seamlessly connects to the Docker Compose backend (`docker-compose up -d`) when running locally.
 
