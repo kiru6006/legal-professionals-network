@@ -194,12 +194,19 @@ async def _search_directory_records(
     query: str,
     params: ParsedSearchParameters,
     exclude_enrollments: set[str],
-    limit: int = 18,
+    limit: int = 24,
+    districts: Optional[List[str]] = None,
+    bar_associations: Optional[List[str]] = None,
+    years: Optional[List[int]] = None,
 ) -> List[ProfileMatch]:
     stmt = select(DirectoryRecord)
     conditions = []
 
-    if params.location:
+    if districts:
+        conditions.append(
+            or_(*[DirectoryRecord.district_name.ilike(d.strip()) for d in districts if d.strip()])
+        )
+    elif params.location:
         loc = f"%{params.location.strip()}%"
         conditions.append(
             or_(
@@ -208,7 +215,17 @@ async def _search_directory_records(
             )
         )
 
-    if params.court:
+    if bar_associations:
+        conditions.append(
+            or_(*[DirectoryRecord.bar_association_name.ilike(b.strip()) for b in bar_associations if b.strip()])
+        )
+
+    if years:
+        conditions.append(
+            or_(*[DirectoryRecord.enrollment_number.like(f"%/{y}") for y in years])
+        )
+
+    if params.court and not bar_associations:
         court_kw = params.court.split(",")[0].strip()
         if court_kw:
             conditions.append(
@@ -326,6 +343,9 @@ async def run_discovery_agent(
     query: str,
     actor_id: Optional[UUID] = None,
     include_unclaimed: bool = True,
+    districts: Optional[List[str]] = None,
+    bar_associations: Optional[List[str]] = None,
+    years: Optional[List[int]] = None,
 ) -> AskNetworkResponse:
     """
     Main discovery agent pipeline:
@@ -335,6 +355,30 @@ async def run_discovery_agent(
     4. Apply grounding engine
     5. Return explainable results
     """
+    has_explicit_filters = bool(districts or bar_associations or years)
+
+    # If user checked filters with empty query text, query directory directly
+    if not query.strip() and has_explicit_filters:
+        dir_matches = await _search_directory_records(
+            db,
+            "",
+            ParsedSearchParameters(),
+            set(),
+            limit=24,
+            districts=districts,
+            bar_associations=bar_associations,
+            years=years,
+        )
+        return AskNetworkResponse(
+            intent_detected=IntentType.PROFESSIONAL_DISCOVERY,
+            confidence=0.95,
+            parsed_parameters=ParsedSearchParameters(
+                location=", ".join(districts) if districts else None
+            ),
+            recommendations=dir_matches,
+            alternative_suggestions=[],
+        )
+
     # Step 1: Parse intent
     parsed = await parse_intent_and_parameters(query)
 
@@ -349,7 +393,16 @@ async def run_discovery_agent(
     # If ambiguous, still try direct directory match (e.g. advocate name, enrollment no, district)
     if intent == IntentType.AMBIGUOUS or confidence_score < 0.4:
         fallback_matches = (
-            await _search_directory_records(db, query, ParsedSearchParameters(), set(), limit=20)
+            await _search_directory_records(
+                db,
+                query,
+                ParsedSearchParameters(),
+                set(),
+                limit=24,
+                districts=districts,
+                bar_associations=bar_associations,
+                years=years,
+            )
             if include_unclaimed
             else []
         )
@@ -487,12 +540,29 @@ async def run_discovery_agent(
     confidence_order = {ConfidenceLevel.HIGH: 0, ConfidenceLevel.MEDIUM: 1, ConfidenceLevel.LOW: 2}
     matches.sort(key=lambda m: (not m.is_verified, confidence_order[m.confidence]))
 
+    # Apply explicit checkbox filters to profile matches if provided
+    if districts:
+        d_lower = {d.lower() for d in districts}
+        matches = [m for m in matches if m.district and m.district.lower() in d_lower]
+    if years:
+        matches = [
+            m for m in matches
+            if m.enrollment_number and any(m.enrollment_number.endswith(f"/{y}") for y in years)
+        ]
+
     # Step 4: Merge synced Bar Council directory records if requested or few claimed matches
     if include_unclaimed or len(matches) < 10:
         seen_enrollments = {m.enrollment_number for m in matches if m.enrollment_number}
-        remaining_slots = max(12, 20 - len(matches))
+        remaining_slots = max(16, 24 - len(matches))
         dir_matches = await _search_directory_records(
-            db, query, params, seen_enrollments, limit=remaining_slots
+            db,
+            query,
+            params,
+            seen_enrollments,
+            limit=remaining_slots,
+            districts=districts,
+            bar_associations=bar_associations,
+            years=years,
         )
         matches.extend(dir_matches)
 
@@ -500,7 +570,7 @@ async def run_discovery_agent(
         intent_detected=intent,
         confidence=confidence_score,
         parsed_parameters=params,
-        recommendations=matches[:20],
+        recommendations=matches[:24],
         alternative_suggestions=_build_suggestions(params, len(matches)),
     )
 

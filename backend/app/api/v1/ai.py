@@ -28,12 +28,15 @@ async def ask_network(
     """
     actor_id = current_user.id if current_user else None
 
-    prompt = request.prompt or request.query
+    prompt = (request.prompt or request.query or "").strip()
     response = await run_discovery_agent(
         db,
         prompt,
         actor_id=actor_id,
-        include_unclaimed=bool(request.include_unclaimed),
+        include_unclaimed=True if request.include_unclaimed is None else bool(request.include_unclaimed),
+        districts=request.districts,
+        bar_associations=request.bar_associations,
+        years=request.years,
     )
 
     # Audit the AI interaction

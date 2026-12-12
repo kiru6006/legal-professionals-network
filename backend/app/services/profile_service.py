@@ -268,8 +268,11 @@ class DirectoryService:
         query: Optional[str] = None,
         district: Optional[str] = None,
         bar_association: Optional[str] = None,
+        districts: Optional[List[str]] = None,
+        bar_associations: Optional[List[str]] = None,
+        years: Optional[List[int]] = None,
         status_filter: Optional[str] = None,
-        limit: int = 20,
+        limit: int = 30,
         offset: int = 0,
     ) -> List[DirectoryRecord]:
         stmt = select(DirectoryRecord)
@@ -286,8 +289,20 @@ class DirectoryService:
             )
         if district:
             filters.append(DirectoryRecord.district_name.ilike(f"%{district}%"))
+        if districts:
+            filters.append(
+                or_(*[DirectoryRecord.district_name.ilike(d.strip()) for d in districts if d.strip()])
+            )
         if bar_association:
             filters.append(DirectoryRecord.bar_association_name.ilike(f"%{bar_association}%"))
+        if bar_associations:
+            filters.append(
+                or_(*[DirectoryRecord.bar_association_name.ilike(b.strip()) for b in bar_associations if b.strip()])
+            )
+        if years:
+            filters.append(
+                or_(*[DirectoryRecord.enrollment_number.like(f"%/{y}") for y in years])
+            )
         if status_filter:
             filters.append(DirectoryRecord.record_status == status_filter)
 
@@ -297,6 +312,62 @@ class DirectoryService:
         stmt = stmt.limit(limit).offset(offset)
         result = await self.db.execute(stmt)
         return result.scalars().all()
+
+    async def get_facets(self, districts: Optional[List[str]] = None) -> dict:
+        import re
+        from collections import Counter
+
+        # Districts with counts
+        dist_stmt = (
+            select(DirectoryRecord.district_name, func.count(DirectoryRecord.id))
+            .where(DirectoryRecord.district_name.is_not(None), DirectoryRecord.district_name != "")
+            .group_by(DirectoryRecord.district_name)
+            .order_by(func.count(DirectoryRecord.id).desc(), DirectoryRecord.district_name.asc())
+        )
+        dist_rows = (await self.db.execute(dist_stmt)).all()
+
+        # Bar associations (optionally narrowed by selected districts)
+        bar_stmt = (
+            select(DirectoryRecord.bar_association_name, func.count(DirectoryRecord.id))
+            .where(
+                DirectoryRecord.bar_association_name.is_not(None),
+                DirectoryRecord.bar_association_name != "",
+            )
+        )
+        if districts:
+            bar_stmt = bar_stmt.where(
+                or_(*[DirectoryRecord.district_name.ilike(d.strip()) for d in districts if d.strip()])
+            )
+        bar_stmt = (
+            bar_stmt.group_by(DirectoryRecord.bar_association_name)
+            .order_by(func.count(DirectoryRecord.id).desc(), DirectoryRecord.bar_association_name.asc())
+            .limit(200)
+        )
+        bar_rows = (await self.db.execute(bar_stmt)).all()
+
+        # Enrollment years parsed from enrollment_number suffix (/YYYY)
+        yr_stmt = select(DirectoryRecord.enrollment_number)
+        if districts:
+            yr_stmt = yr_stmt.where(
+                or_(*[DirectoryRecord.district_name.ilike(d.strip()) for d in districts if d.strip()])
+            )
+        yr_counter: Counter[int] = Counter()
+        for en in (await self.db.execute(yr_stmt)).scalars():
+            if not en:
+                continue
+            m = re.search(r"/(\d{4})$", en.strip())
+            if m:
+                yr = int(m.group(1))
+                if 1950 <= yr <= 2030:
+                    yr_counter[yr] += 1
+
+        years_sorted = sorted(yr_counter.items(), key=lambda x: x[0], reverse=True)
+
+        return {
+            "districts": [{"name": name, "count": cnt} for name, cnt in dist_rows],
+            "bar_associations": [{"name": name, "count": cnt} for name, cnt in bar_rows],
+            "years": [{"year": yr, "count": cnt} for yr, cnt in years_sorted],
+        }
 
     async def get_record(self, record_id: UUID) -> DirectoryRecord:
         result = await self.db.execute(

@@ -5,6 +5,7 @@ import { api } from '@/lib/api'
 import { Button } from '@/components/ui/Button'
 import { CardHighlightedTable, ColumnDef } from '@/components/tables/CardHighlightedTable'
 import { StatusBadge } from '@/components/ui/StatusBadge'
+import { AdvocateFilterPanel, AdvocateFilters } from '@/components/search/AdvocateFilterPanel'
 
 const PAGE_SIZE = 30
 
@@ -12,19 +13,23 @@ export const DirectoryPage: React.FC = () => {
   const [records, setRecords] = useState<DirectoryRecord[]>([])
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
-  const [districtFilter, setDistrictFilter] = useState('')
+  const [filters, setFilters] = useState<AdvocateFilters>({
+    districts: [],
+    barAssociations: [],
+    years: [],
+  })
   const [page, setPage] = useState(0)
   const [selectedRecord, setSelectedRecord] = useState<DirectoryRecord | null>(null)
   const [claimSuccess, setClaimSuccess] = useState(false)
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      fetchDirectory(searchQuery, districtFilter, page)
+      fetchDirectory(searchQuery, filters, page)
     }, 250)
     return () => clearTimeout(timer)
-  }, [searchQuery, districtFilter, page])
+  }, [searchQuery, filters, page])
 
-  const fetchDirectory = async (q = '', district = '', pageNum = 0) => {
+  const fetchDirectory = async (q = '', activeFilters: AdvocateFilters = filters, pageNum = 0) => {
     try {
       setLoading(true)
       const params: Record<string, string | number> = {
@@ -32,7 +37,9 @@ export const DirectoryPage: React.FC = () => {
         offset: pageNum * PAGE_SIZE,
       }
       if (q.trim()) params.q = q.trim()
-      if (district.trim()) params.district = district.trim()
+      if (activeFilters.districts.length > 0) params.districts = activeFilters.districts.join(',')
+      if (activeFilters.barAssociations.length > 0) params.bar_associations = activeFilters.barAssociations.join(',')
+      if (activeFilters.years.length > 0) params.years = activeFilters.years.join(',')
       const res = await api.get('/directory', { params })
       setRecords(res.data)
     } catch (err) {
@@ -152,8 +159,8 @@ export const DirectoryPage: React.FC = () => {
       </div>
 
       {/* Server-side Search Bar across 80,600+ synced advocates */}
-      <div className="bg-white rounded-xl border border-[#DADCE0] p-3.5 sm:p-4 shadow-xs flex flex-col sm:flex-row gap-2.5">
-        <div className="relative flex-1">
+      <div className="bg-white rounded-xl border border-[#DADCE0] p-3.5 sm:p-4 shadow-xs">
+        <div className="relative">
           <Search className="w-4 h-4 text-[#80868B] absolute left-3 top-3" />
           <input
             type="text"
@@ -162,21 +169,25 @@ export const DirectoryPage: React.FC = () => {
               setPage(0)
               setSearchQuery(e.target.value)
             }}
-            placeholder="Search 80,600+ advocates by name, enrollment no, or bar association..."
+            placeholder="Search 80,600+ advocates by name, enrollment no, district, or bar association..."
             className="w-full pl-9 pr-3 py-2.5 text-xs sm:text-sm border border-[#DADCE0] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1A73E8] text-[#202124]"
           />
         </div>
-        <input
-          type="text"
-          value={districtFilter}
-          onChange={(e) => {
-            setPage(0)
-            setDistrictFilter(e.target.value)
-          }}
-          placeholder="District (e.g. Salem, Chennai)"
-          className="sm:w-56 px-3 py-2.5 text-xs sm:text-sm border border-[#DADCE0] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1A73E8] text-[#202124]"
-        />
       </div>
+
+      {/* Filter Checkboxes + Results Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-3">
+          <AdvocateFilterPanel
+            filters={filters}
+            onChange={(next) => {
+              setPage(0)
+              setFilters(next)
+            }}
+          />
+        </div>
+
+        <div className="lg:col-span-9 space-y-4">
 
       {/* Desktop Table */}
       <div className="hidden md:block">
@@ -302,6 +313,8 @@ export const DirectoryPage: React.FC = () => {
             Next
             <ChevronRight className="w-3.5 h-3.5 ml-1" />
           </Button>
+        </div>
+      </div>
         </div>
       </div>
 

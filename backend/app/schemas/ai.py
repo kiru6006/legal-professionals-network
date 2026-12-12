@@ -22,7 +22,10 @@ class ConfidenceLevel(str, Enum):
 class AskNetworkRequest(BaseModel):
     prompt: Optional[str] = Field(None, max_length=2000, description="Natural language query")
     query: Optional[str] = Field(None, max_length=2000, description="Natural language query (alias for prompt)")
-    include_unclaimed: Optional[bool] = False
+    include_unclaimed: Optional[bool] = True
+    districts: Optional[List[str]] = None
+    bar_associations: Optional[List[str]] = None
+    years: Optional[List[int]] = None
 
 
 class ParsedSearchParameters(BaseModel):

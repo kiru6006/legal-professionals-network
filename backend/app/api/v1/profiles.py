@@ -93,19 +93,45 @@ async def update_services(
 # ─── Directory ────────────────────────────────────────────────────────────────
 
 
+@directory_router.get("/facets")
+async def get_directory_facets(
+    districts: Optional[str] = Query(None, description="Comma-separated districts to narrow bar associations"),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return distinct districts, bar associations, and enrollment years with counts from DB."""
+    svc = DirectoryService(db)
+    district_list = [d.strip() for d in districts.split(",") if d.strip()] if districts else None
+    return await svc.get_facets(districts=district_list)
+
+
 @directory_router.get("", response_model=List[DirectoryRecordPublic])
 @directory_router.get("/", response_model=List[DirectoryRecordPublic])
 async def search_directory(
     q: Optional[str] = Query(None, description="Search by name or enrollment number"),
     district: Optional[str] = Query(None),
     bar_association: Optional[str] = Query(None),
-    limit: int = Query(20, le=100),
+    districts: Optional[str] = Query(None, description="Comma-separated district names"),
+    bar_associations: Optional[str] = Query(None, description="Comma-separated bar association names"),
+    years: Optional[str] = Query(None, description="Comma-separated enrollment years"),
+    limit: int = Query(30, le=100),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db),
 ):
     """Search the Tamil Nadu advocate directory."""
     svc = DirectoryService(db)
-    records = await svc.search_directory(q, district, bar_association, limit=limit, offset=offset)
+    district_list = [d.strip() for d in districts.split(",") if d.strip()] if districts else None
+    bar_list = [b.strip() for b in bar_associations.split(",") if b.strip()] if bar_associations else None
+    year_list = [int(y.strip()) for y in years.split(",") if y.strip().isdigit()] if years else None
+    records = await svc.search_directory(
+        query=q,
+        district=district,
+        bar_association=bar_association,
+        districts=district_list,
+        bar_associations=bar_list,
+        years=year_list,
+        limit=limit,
+        offset=offset,
+    )
     return [
         DirectoryRecordPublic(
             id=r.id,
