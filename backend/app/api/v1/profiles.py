@@ -221,3 +221,13 @@ async def list_practice_areas(db: AsyncSession = Depends(get_db)):
 async def list_services(db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Service).order_by(Service.title))
     return [ServiceOut(id=s.id, slug=s.slug, title=s.title, category=s.category) for s in result.scalars()]
+
+
+@taxonomy_router.get("/full")
+async def get_full_legal_taxonomy():
+    """Return complete India Legal Directory taxonomy (practice areas, case types, courts/forums, designations, services, stages, clients, modes)."""
+    import json
+    from pathlib import Path
+    taxonomy_path = Path(__file__).resolve().parents[2] / "data" / "legal_taxonomy.json"
+    with open(taxonomy_path, encoding="utf-8") as f:
+        return json.load(f)

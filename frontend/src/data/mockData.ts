@@ -36,7 +36,7 @@ export interface MockProfileDetail {
 export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   {
     id: 'dir-01',
-    full_name: 'Adv. S. Ramanathan',
+    full_name: 'S. Ramanathan',
     enrollment_number: 'TN/01001/2008',
     year_of_enrollment: 2008,
     bar_association_name: 'Salem Bar Association',
@@ -48,7 +48,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-02',
-    full_name: 'Adv. Ramesh Kumar',
+    full_name: 'Ramesh Kumar',
     enrollment_number: 'MS/1420/2008',
     year_of_enrollment: 2008,
     bar_association_name: 'Madras Bar Association',
@@ -60,7 +60,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-03',
-    full_name: 'Adv. Priya Sharma',
+    full_name: 'Priya Sharma',
     enrollment_number: 'TN/2841/2012',
     year_of_enrollment: 2012,
     bar_association_name: 'Coimbatore Bar Association',
@@ -72,7 +72,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-04',
-    full_name: 'Adv. K. Venkatesh',
+    full_name: 'K. Venkatesh',
     enrollment_number: 'MS/0982/2005',
     year_of_enrollment: 2005,
     bar_association_name: 'Madras High Court Advocates Association (MHAA)',
@@ -84,7 +84,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-05',
-    full_name: 'Adv. Anand Reddy',
+    full_name: 'Anand Reddy',
     enrollment_number: 'MS/3412/2015',
     year_of_enrollment: 2015,
     bar_association_name: 'Madras Bar Association',
@@ -96,7 +96,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-06',
-    full_name: 'Adv. Sunita Mishra',
+    full_name: 'Sunita Mishra',
     enrollment_number: 'TN/1120/2011',
     year_of_enrollment: 2011,
     bar_association_name: 'Madurai Bar Association',
@@ -108,7 +108,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-07',
-    full_name: 'Adv. R. Kavitha',
+    full_name: 'R. Kavitha',
     enrollment_number: 'TN/01004/2013',
     year_of_enrollment: 2013,
     bar_association_name: 'Coimbatore Bar Association',
@@ -120,7 +120,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-08',
-    full_name: 'Adv. M. Sundaresan',
+    full_name: 'M. Sundaresan',
     enrollment_number: 'TN/01005/2004',
     year_of_enrollment: 2004,
     bar_association_name: 'Salem Bar Association',
@@ -132,7 +132,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-09',
-    full_name: 'Adv. Vikram Patel',
+    full_name: 'Vikram Patel',
     enrollment_number: 'TN/01879/2016',
     year_of_enrollment: 2016,
     bar_association_name: 'Salem Bar Association',
@@ -144,7 +144,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-10',
-    full_name: 'Adv. Deepa Khosla',
+    full_name: 'Deepa Khosla',
     enrollment_number: 'TN/02314/2014',
     year_of_enrollment: 2014,
     bar_association_name: 'Coimbatore Bar Association',
@@ -156,7 +156,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-11',
-    full_name: 'Adv. B. Krishnaswamy',
+    full_name: 'B. Krishnaswamy',
     enrollment_number: 'TN/01007/2009',
     year_of_enrollment: 2009,
     bar_association_name: 'Tiruchirappalli Bar Association',
@@ -168,7 +168,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-12',
-    full_name: 'Adv. S. Lakshmi',
+    full_name: 'S. Lakshmi',
     enrollment_number: 'MS/2104/2010',
     year_of_enrollment: 2010,
     bar_association_name: 'Women Lawyers Association (WLA)',
@@ -180,7 +180,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-13',
-    full_name: 'Adv. V. Arumugam',
+    full_name: 'V. Arumugam',
     enrollment_number: 'TN/01009/2012',
     year_of_enrollment: 2012,
     bar_association_name: 'Erode Bar Association',
@@ -192,7 +192,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-14',
-    full_name: 'Adv. T. Selvi',
+    full_name: 'T. Selvi',
     enrollment_number: 'TN/01010/2015',
     year_of_enrollment: 2015,
     bar_association_name: 'Tirunelveli Bar Association',
@@ -204,7 +204,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-15',
-    full_name: 'Adv. N. Balasubramanian',
+    full_name: 'N. Balasubramanian',
     enrollment_number: 'MS/0455/2001',
     year_of_enrollment: 2001,
     bar_association_name: 'Madras Bar Association',
@@ -216,7 +216,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-16',
-    full_name: 'Adv. G. Nithya',
+    full_name: 'G. Nithya',
     enrollment_number: 'TN/01012/2018',
     year_of_enrollment: 2018,
     bar_association_name: 'Coimbatore Bar Association',
@@ -228,7 +228,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-17',
-    full_name: 'Adv. C. Murugesan',
+    full_name: 'C. Murugesan',
     enrollment_number: 'TN/01013/2007',
     year_of_enrollment: 2007,
     bar_association_name: 'Madurai Bar Association',
@@ -240,7 +240,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-18',
-    full_name: 'Adv. D. Jayalakshmi',
+    full_name: 'D. Jayalakshmi',
     enrollment_number: 'TN/01014/2013',
     year_of_enrollment: 2013,
     bar_association_name: 'Salem Bar Association',
@@ -252,7 +252,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-19',
-    full_name: 'Adv. E. Senthilkumar',
+    full_name: 'E. Senthilkumar',
     enrollment_number: 'TN/01015/2006',
     year_of_enrollment: 2006,
     bar_association_name: 'Tiruppur Bar Association',
@@ -264,7 +264,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-20',
-    full_name: 'Adv. F. Saranya',
+    full_name: 'F. Saranya',
     enrollment_number: 'TN/01016/2019',
     year_of_enrollment: 2019,
     bar_association_name: 'Namakkal Bar Association',
@@ -276,7 +276,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-21',
-    full_name: 'Adv. H. Natarajan',
+    full_name: 'H. Natarajan',
     enrollment_number: 'MS/0312/2002',
     year_of_enrollment: 2002,
     bar_association_name: 'Madras High Court Advocates Association (MHAA)',
@@ -288,7 +288,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-22',
-    full_name: 'Adv. I. Malarvizhi',
+    full_name: 'I. Malarvizhi',
     enrollment_number: 'TN/01018/2016',
     year_of_enrollment: 2016,
     bar_association_name: 'Thanjavur Bar Association',
@@ -300,7 +300,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-23',
-    full_name: 'Adv. J. Palaniswamy',
+    full_name: 'J. Palaniswamy',
     enrollment_number: 'TN/01019/2005',
     year_of_enrollment: 2005,
     bar_association_name: 'Dindigul Bar Association',
@@ -312,7 +312,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-24',
-    full_name: 'Adv. L. Suganya',
+    full_name: 'L. Suganya',
     enrollment_number: 'TN/01020/2020',
     year_of_enrollment: 2020,
     bar_association_name: 'Madurai Bar Association',
@@ -324,7 +324,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-25',
-    full_name: 'Adv. Anand Rao',
+    full_name: 'Anand Rao',
     enrollment_number: 'TN/01442/2010',
     year_of_enrollment: 2010,
     bar_association_name: 'Coimbatore Bar Association',
@@ -336,7 +336,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-26',
-    full_name: 'Adv. Meera Krishnan',
+    full_name: 'Meera Krishnan',
     enrollment_number: 'TN/02115/2012',
     year_of_enrollment: 2012,
     bar_association_name: 'Salem Bar Association',
@@ -348,7 +348,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-27',
-    full_name: 'Adv. Sanjay Kumar',
+    full_name: 'Sanjay Kumar',
     enrollment_number: 'TN/03210/2014',
     year_of_enrollment: 2014,
     bar_association_name: 'Salem Bar Association',
@@ -360,7 +360,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-28',
-    full_name: 'Adv. K. Sundaram',
+    full_name: 'K. Sundaram',
     enrollment_number: 'TN/1542/2012',
     year_of_enrollment: 2012,
     bar_association_name: 'Madras Bar Association',
@@ -372,7 +372,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-29',
-    full_name: 'Adv. Harsh Mittal',
+    full_name: 'Harsh Mittal',
     enrollment_number: 'MS/4120/2017',
     year_of_enrollment: 2017,
     bar_association_name: 'Madras Bar Association',
@@ -384,7 +384,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
   },
   {
     id: 'dir-30',
-    full_name: 'Adv. A. Priya',
+    full_name: 'A. Priya',
     enrollment_number: 'TN/01006/2017',
     year_of_enrollment: 2017,
     bar_association_name: 'Vellore Bar Association',
@@ -399,7 +399,7 @@ export const MOCK_DIRECTORY_RECORDS: DirectoryRecord[] = [
 export const MOCK_PROFILES: Record<string, MockProfileDetail> = {
   'p-ramanathan': {
     id: 'p-ramanathan',
-    full_name: 'Adv. S. Ramanathan',
+    full_name: 'S. Ramanathan',
     designation: 'Senior Advocate',
     enrollment_number: 'TN/01001/2008',
     is_verified: true,
@@ -456,7 +456,7 @@ export const MOCK_PROFILES: Record<string, MockProfileDetail> = {
   },
   'p-ramesh': {
     id: 'p-ramesh',
-    full_name: 'Adv. Ramesh Kumar',
+    full_name: 'Ramesh Kumar',
     designation: 'Senior Advocate',
     enrollment_number: 'MS/1420/2008',
     is_verified: true,
@@ -507,7 +507,7 @@ export const MOCK_PROFILES: Record<string, MockProfileDetail> = {
   },
   'p-priya': {
     id: 'p-priya',
-    full_name: 'Adv. Priya Sharma',
+    full_name: 'Priya Sharma',
     designation: 'Advocate',
     enrollment_number: 'TN/2841/2012',
     is_verified: true,
@@ -552,7 +552,7 @@ export const MOCK_PROFILES: Record<string, MockProfileDetail> = {
   },
   'p-venkatesh': {
     id: 'p-venkatesh',
-    full_name: 'Adv. K. Venkatesh',
+    full_name: 'K. Venkatesh',
     designation: 'Senior Advocate',
     enrollment_number: 'MS/0982/2005',
     is_verified: true,
@@ -598,7 +598,7 @@ export const MOCK_PROFILES: Record<string, MockProfileDetail> = {
   },
   'p-sundaresan': {
     id: 'p-sundaresan',
-    full_name: 'Adv. M. Sundaresan',
+    full_name: 'M. Sundaresan',
     designation: 'Senior Advocate',
     enrollment_number: 'TN/01005/2004',
     is_verified: true,
@@ -633,7 +633,7 @@ export const MOCK_PROFILES: Record<string, MockProfileDetail> = {
   },
   'p-vikram': {
     id: 'p-vikram',
-    full_name: 'Adv. Vikram Patel',
+    full_name: 'Vikram Patel',
     designation: 'Advocate',
     enrollment_number: 'TN/01879/2016',
     is_verified: true,
@@ -673,7 +673,7 @@ export const MOCK_PROFILES: Record<string, MockProfileDetail> = {
   },
   'p-deepa': {
     id: 'p-deepa',
-    full_name: 'Adv. Deepa Khosla',
+    full_name: 'Deepa Khosla',
     designation: 'Advocate',
     enrollment_number: 'TN/02314/2014',
     is_verified: true,
@@ -713,7 +713,7 @@ export const MOCK_PROFILES: Record<string, MockProfileDetail> = {
   },
   'p-anand-rao': {
     id: 'p-anand-rao',
-    full_name: 'Adv. Anand Rao',
+    full_name: 'Anand Rao',
     designation: 'Advocate',
     enrollment_number: 'TN/01442/2010',
     is_verified: true,
@@ -748,7 +748,7 @@ export const MOCK_PROFILES: Record<string, MockProfileDetail> = {
   },
   'p-meera-krishnan': {
     id: 'p-meera-krishnan',
-    full_name: 'Adv. Meera Krishnan',
+    full_name: 'Meera Krishnan',
     designation: 'Advocate',
     enrollment_number: 'TN/02115/2012',
     is_verified: true,

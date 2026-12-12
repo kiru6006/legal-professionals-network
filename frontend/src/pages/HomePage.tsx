@@ -9,10 +9,13 @@ import {
   Search
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { AdvocateProfileModal, AdvocatePopupInput } from '@/components/profile/AdvocateProfileModal'
+import { cleanAdvocateName } from '@/lib/utils'
 
 export const HomePage: React.FC = () => {
   const navigate = useNavigate()
   const [naturalQuery, setNaturalQuery] = useState('')
+  const [viewingProfile, setViewingProfile] = useState<AdvocatePopupInput | null>(null)
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -22,7 +25,7 @@ export const HomePage: React.FC = () => {
 
   const recommendations = [
     {
-      name: 'Adv. Ramesh Kumar',
+      name: 'Ramesh Kumar',
       role: 'Senior Advocate',
       practice: 'Corporate Law • Arbitration',
       location: 'Chennai, Tamil Nadu',
@@ -33,7 +36,7 @@ export const HomePage: React.FC = () => {
       initial: 'R',
     },
     {
-      name: 'Adv. Priya Sharma',
+      name: 'Priya Sharma',
       role: 'Advocate',
       practice: 'Family Law • Property Litigation',
       location: 'Bangalore / Coimbatore',
@@ -199,11 +202,25 @@ export const HomePage: React.FC = () => {
               </div>
 
               <div className="flex items-center space-x-2 pt-3 border-t border-[#DADCE0]">
-                <Link to="/search" className="flex-1">
-                  <Button variant="secondary" size="sm" className="w-full h-8 text-xs">
-                    View Profile
-                  </Button>
-                </Link>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() =>
+                    setViewingProfile({
+                      full_name: cleanAdvocateName(rec.name),
+                      designation: rec.role,
+                      district: rec.location,
+                      practice_areas: rec.practice.split('•').map((s) => s.trim()),
+                      courts: rec.courts.split(',').map((s) => s.trim()),
+                      is_verified: rec.verified,
+                      headline: `${rec.role} · ${rec.practice}`,
+                      bio: `${rec.experience}. ${rec.why}`,
+                    })
+                  }
+                  className="flex-1 h-8 text-xs"
+                >
+                  View Profile
+                </Button>
                 <Link to="/messages" className="flex-1">
                   <Button variant="brand" size="sm" className="w-full h-8 text-xs">
                     Connect
@@ -298,7 +315,7 @@ export const HomePage: React.FC = () => {
         <ul className="space-y-2.5 text-xs text-[#5F6368]">
           <li className="flex items-center">
             <span className="w-2 h-2 rounded-full bg-[#1A73E8] mr-3" />
-            Connected with Adv. Veera (3 days ago)
+            Connected with Veera (3 days ago)
           </li>
           <li className="flex items-center">
             <span className="w-2 h-2 rounded-full bg-[#34A853] mr-3" />
@@ -306,10 +323,14 @@ export const HomePage: React.FC = () => {
           </li>
           <li className="flex items-center">
             <span className="w-2 h-2 rounded-full bg-[#A142F4] mr-3" />
-            Received referral request from Adv. Sanjay for Sessions Court counsel (5 days ago)
+            Received referral request from Sanjay for Sessions Court counsel (5 days ago)
           </li>
         </ul>
       </section>
+      <AdvocateProfileModal
+        advocate={viewingProfile}
+        onClose={() => setViewingProfile(null)}
+      />
     </div>
   )
 }

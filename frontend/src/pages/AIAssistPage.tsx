@@ -9,7 +9,7 @@ export const AIAssistPage: React.FC = () => {
   const [extractedData, setExtractedData] = useState<any>(null)
   const [saved, setSaved] = useState(false)
 
-  const sampleBio = `Adv. K. Sundaram, practicing in Madras High Court and Madurai Bench since 2012. 
+  const sampleBio = `K. Sundaram, practicing in Madras High Court and Madurai Bench since 2012. 
 Specialized in Civil Appeals, Constitutional Writ Petitions, and Property Disputes. 
 Available for local appearances, filing caveat petitions, and preparing legal opinions for corporate clients in Chennai.`
 

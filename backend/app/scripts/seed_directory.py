@@ -15,6 +15,7 @@ import asyncio
 import csv
 import json
 import os
+import re
 from pathlib import Path
 from typing import Optional
 
@@ -101,26 +102,26 @@ SERVICES = [
 ]
 
 SAMPLE_ADVOCATES = [
-    ("TN/01001/2010", "Adv. S. Ramanathan", "M", "Salem Bar Association", "Salem"),
-    ("TN/01002/2012", "Adv. P. Meenakshi", "F", "Madurai Bar Association", "Madurai"),
-    ("TN/01003/2008", "Adv. K. Venkatesh", "M", "Madras Bar Association", "Chennai"),
-    ("TN/01004/2015", "Adv. R. Kavitha", "F", "Coimbatore Bar Association", "Coimbatore"),
-    ("TN/01005/2005", "Adv. M. Sundaresan", "M", "Salem Bar Association", "Salem"),
-    ("TN/01006/2018", "Adv. A. Priya", "F", "Vellore Bar Association", "Vellore"),
-    ("TN/01007/2011", "Adv. B. Krishnaswamy", "M", "Tiruchirappalli Bar Association", "Tiruchirappalli"),
-    ("TN/01008/2009", "Adv. S. Lakshmi", "F", "Madras Bar Association", "Chennai"),
-    ("TN/01009/2013", "Adv. V. Arumugam", "M", "Erode Bar Association", "Erode"),
-    ("TN/01010/2016", "Adv. T. Selvi", "F", "Tirunelveli Bar Association", "Tirunelveli"),
-    ("TN/01011/2003", "Adv. N. Balasubramanian", "M", "Madras Bar Association", "Chennai"),
-    ("TN/01012/2019", "Adv. G. Nithya", "F", "Coimbatore Bar Association", "Coimbatore"),
-    ("TN/01013/2007", "Adv. C. Murugesan", "M", "Madurai Bar Association", "Madurai"),
-    ("TN/01014/2014", "Adv. D. Jayalakshmi", "F", "Salem Bar Association", "Salem"),
-    ("TN/01015/2006", "Adv. E. Senthilkumar", "M", "Tiruppur Bar Association", "Tiruppur"),
-    ("TN/01016/2020", "Adv. F. Saranya", "F", "Namakkal Bar Association", "Namakkal"),
-    ("TN/01017/2004", "Adv. H. Natarajan", "M", "Madras Bar Association", "Chennai"),
-    ("TN/01018/2017", "Adv. I. Malarvizhi", "F", "Thanjavur Bar Association", "Thanjavur"),
-    ("TN/01019/2002", "Adv. J. Palaniswamy", "M", "Dindigul Bar Association", "Dindigul"),
-    ("TN/01020/2021", "Adv. L. Suganya", "F", "Madurai Bar Association", "Madurai"),
+    ("TN/01001/2010", "S. Ramanathan", "M", "Salem Bar Association", "Salem"),
+    ("TN/01002/2012", "P. Meenakshi", "F", "Madurai Bar Association", "Madurai"),
+    ("TN/01003/2008", "K. Venkatesh", "M", "Madras Bar Association", "Chennai"),
+    ("TN/01004/2015", "R. Kavitha", "F", "Coimbatore Bar Association", "Coimbatore"),
+    ("TN/01005/2005", "M. Sundaresan", "M", "Salem Bar Association", "Salem"),
+    ("TN/01006/2018", "A. Priya", "F", "Vellore Bar Association", "Vellore"),
+    ("TN/01007/2011", "B. Krishnaswamy", "M", "Tiruchirappalli Bar Association", "Tiruchirappalli"),
+    ("TN/01008/2009", "S. Lakshmi", "F", "Madras Bar Association", "Chennai"),
+    ("TN/01009/2013", "V. Arumugam", "M", "Erode Bar Association", "Erode"),
+    ("TN/01010/2016", "T. Selvi", "F", "Tirunelveli Bar Association", "Tirunelveli"),
+    ("TN/01011/2003", "N. Balasubramanian", "M", "Madras Bar Association", "Chennai"),
+    ("TN/01012/2019", "G. Nithya", "F", "Coimbatore Bar Association", "Coimbatore"),
+    ("TN/01013/2007", "C. Murugesan", "M", "Madurai Bar Association", "Madurai"),
+    ("TN/01014/2014", "D. Jayalakshmi", "F", "Salem Bar Association", "Salem"),
+    ("TN/01015/2006", "E. Senthilkumar", "M", "Tiruppur Bar Association", "Tiruppur"),
+    ("TN/01016/2020", "F. Saranya", "F", "Namakkal Bar Association", "Namakkal"),
+    ("TN/01017/2004", "H. Natarajan", "M", "Madras Bar Association", "Chennai"),
+    ("TN/01018/2017", "I. Malarvizhi", "F", "Thanjavur Bar Association", "Thanjavur"),
+    ("TN/01019/2002", "J. Palaniswamy", "M", "Dindigul Bar Association", "Dindigul"),
+    ("TN/01020/2021", "L. Suganya", "F", "Madurai Bar Association", "Madurai"),
 ]
 
 
@@ -194,7 +195,7 @@ async def seed_directory_records(db: AsyncSession, data_path: Optional[str] = No
             raw_items = json.load(f)
         for row in raw_items:
             enrollment = (row.get("enrollment_number") or "").strip()
-            name = (row.get("full_name") or "").strip()
+            name = re.sub(r"^Adv\.?\s+", "", (row.get("full_name") or "").strip(), flags=re.IGNORECASE)
             if not enrollment or not name:
                 continue
             records.append((
@@ -211,7 +212,7 @@ async def seed_directory_records(db: AsyncSession, data_path: Optional[str] = No
             reader = csv.DictReader(f)
             for row in reader:
                 enrollment = (row.get("enrollment_number") or "").strip()
-                name = (row.get("full_name") or "").strip()
+                name = re.sub(r"^Adv\.?\s+", "", (row.get("full_name") or "").strip(), flags=re.IGNORECASE)
                 if not enrollment or not name:
                     continue
                 records.append((
@@ -305,7 +306,7 @@ async def seed_sample_published_profiles(db: AsyncSession, district_map: dict):
     salem_district = district_map.get("Salem")
     p1 = ProfessionalProfile(
         user_id=u1.id,
-        full_name="Adv. S. Ramanathan",
+        full_name="S. Ramanathan",
         enrollment_number="TN/01001/2010",
         designation="Advocate",
         years_of_experience=14,
@@ -341,7 +342,7 @@ async def seed_sample_published_profiles(db: AsyncSession, district_map: dict):
     madurai_district = district_map.get("Madurai")
     p2 = ProfessionalProfile(
         user_id=u2.id,
-        full_name="Adv. P. Meenakshi",
+        full_name="P. Meenakshi",
         enrollment_number="TN/01002/2012",
         designation="Advocate",
         years_of_experience=12,

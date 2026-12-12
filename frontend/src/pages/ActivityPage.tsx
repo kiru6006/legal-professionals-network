@@ -104,7 +104,7 @@ export const ActivityPage: React.FC = () => {
               <p>• Agent: <b className="text-[#202124]">Recommendation Graph Engine</b></p>
               <p>• Type: Suggested peers for homepage feed</p>
               <p>• Data Sources: <b className="text-[#202124]">Shared Bar Council affiliations, mutual referrals, court appearances</b></p>
-              <p>• Results: <b className="text-[#202124]">Adv. Ramesh Kumar, Adv. Priya Sharma</b></p>
+              <p>• Results: <b className="text-[#202124]">Ramesh Kumar, Priya Sharma</b></p>
             </div>
           </div>
         </div>

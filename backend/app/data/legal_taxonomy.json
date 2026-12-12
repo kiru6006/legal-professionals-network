@@ -1,0 +1,289 @@
+{
+  "version": "1.0",
+  "jurisdiction": "India",
+  "practice_areas": [
+    {
+      "id": "criminal_law",
+      "name": "Criminal Law",
+      "case_types": [
+        { "id": "bail_anticipatory_bail", "name": "Bail & Anticipatory Bail" },
+        { "id": "fir_quashing", "name": "FIR Quashing" },
+        { "id": "criminal_trials", "name": "Criminal Trials (BNS / IPC)" },
+        { "id": "white_collar_crime", "name": "White-Collar Crime (ED / CBI / EOW)" },
+        { "id": "ndps", "name": "NDPS Act Cases" },
+        { "id": "pocso", "name": "POCSO Act Cases" },
+        { "id": "cheque_bounce", "name": "Cheque Bounce (Section 138 NI Act)" },
+        { "id": "cybercrime_fraud", "name": "Cybercrime & Financial/UPI Fraud" },
+        { "id": "criminal_appeals_revisions", "name": "Criminal Appeals & Revisions" }
+      ]
+    },
+    {
+      "id": "civil_litigation",
+      "name": "Civil Litigation",
+      "case_types": [
+        { "id": "money_recovery", "name": "Money Recovery Suits" },
+        { "id": "injunctions", "name": "Injunctions & Stay Orders" },
+        { "id": "breach_of_contract", "name": "Breach of Contract" },
+        { "id": "defamation", "name": "Civil Defamation" },
+        { "id": "torts_compensation", "name": "Tort & Compensation Claims" },
+        { "id": "specific_performance", "name": "Specific Performance" },
+        { "id": "civil_appeals_revisions", "name": "Civil Appeals & Revisions" }
+      ]
+    },
+    {
+      "id": "family_matrimonial_law",
+      "name": "Family & Matrimonial Law",
+      "case_types": [
+        { "id": "mutual_divorce", "name": "Mutual Consent Divorce" },
+        { "id": "contested_divorce", "name": "Contested Divorce" },
+        { "id": "maintenance_alimony", "name": "Maintenance & Alimony" },
+        { "id": "child_custody", "name": "Child Custody & Guardianship" },
+        { "id": "domestic_violence", "name": "Domestic Violence (PWDVA)" },
+        { "id": "dowry_cruelty", "name": "Dowry & Matrimonial Cruelty (BNS 85 / 498A)" },
+        { "id": "adoption", "name": "Adoption" },
+        { "id": "court_marriage", "name": "Court Marriage & Registration" }
+      ]
+    },
+    {
+      "id": "property_real_estate",
+      "name": "Property & Real Estate Law",
+      "case_types": [
+        { "id": "title_verification", "name": "Title Verification & Due Diligence" },
+        { "id": "partition_possession", "name": "Land Partition & Possession Suits" },
+        { "id": "rera_disputes", "name": "Builder-Buyer Disputes (RERA)" },
+        { "id": "landlord_tenant", "name": "Landlord-Tenant & Eviction" },
+        { "id": "registration_conveyancing", "name": "Property Registration & Conveyancing" },
+        { "id": "wills_probate_succession", "name": "Wills, Probate & Succession" },
+        { "id": "land_acquisition", "name": "Land Acquisition & Compensation" }
+      ]
+    },
+    {
+      "id": "corporate_commercial",
+      "name": "Corporate & Commercial Law",
+      "case_types": [
+        { "id": "incorporation_compliance", "name": "Company Incorporation & ROC Compliance" },
+        { "id": "mergers_acquisitions", "name": "Mergers & Acquisitions (M&A)" },
+        { "id": "commercial_contracts", "name": "Commercial Contracts & Agreements" },
+        { "id": "shareholder_disputes", "name": "Shareholder & Oppression/Mismanagement Disputes" },
+        { "id": "insolvency_bankruptcy", "name": "Insolvency & Bankruptcy (IBC)" },
+        { "id": "competition_law", "name": "Competition Law" },
+        { "id": "startup_advisory", "name": "Startup & Venture Advisory" }
+      ]
+    },
+    {
+      "id": "banking_finance",
+      "name": "Banking & Finance Law",
+      "case_types": [
+        { "id": "debt_recovery", "name": "Debt Recovery (DRT)" },
+        { "id": "sarfaesi", "name": "SARFAESI Act Proceedings" },
+        { "id": "loan_restructuring", "name": "Loan Default & Restructuring" },
+        { "id": "insurance_claims", "name": "Insurance Claims & Disputes" }
+      ]
+    },
+    {
+      "id": "constitutional_writ",
+      "name": "Constitutional & Writ Law",
+      "case_types": [
+        { "id": "writ_petitions", "name": "Writ Petitions (Article 226 & 32)" },
+        { "id": "pil", "name": "Public Interest Litigation (PIL)" },
+        { "id": "fundamental_rights", "name": "Fundamental Rights Enforcement" },
+        { "id": "election_petitions", "name": "Election Petitions" },
+        { "id": "administrative_law", "name": "Administrative Law" }
+      ]
+    },
+    {
+      "id": "taxation_law",
+      "name": "Taxation Law",
+      "case_types": [
+        { "id": "income_tax", "name": "Income Tax Assessments & Appeals" },
+        { "id": "gst", "name": "GST Compliance & Litigation" },
+        { "id": "customs_excise", "name": "Customs & Excise" },
+        { "id": "transfer_pricing", "name": "Transfer Pricing" }
+      ]
+    },
+    {
+      "id": "labour_service_law",
+      "name": "Labour & Service Law",
+      "case_types": [
+        { "id": "wrongful_termination", "name": "Wrongful Termination & Retrenchment" },
+        { "id": "industrial_disputes", "name": "Industrial Disputes" },
+        { "id": "pf_esi_gratuity", "name": "PF, ESI & Gratuity Claims" },
+        { "id": "posh", "name": "POSH Compliance & Inquiries" },
+        { "id": "govt_service_matters", "name": "Government Employee Service Matters" }
+      ]
+    },
+    {
+      "id": "consumer_protection",
+      "name": "Consumer Protection",
+      "case_types": [
+        { "id": "defective_goods_services", "name": "Defective Goods & Deficient Services" },
+        { "id": "medical_negligence", "name": "Medical Negligence" },
+        { "id": "ecommerce_banking_consumer", "name": "E-Commerce & Banking Disputes" },
+        { "id": "insurance_rejection", "name": "Insurance Claim Rejections" }
+      ]
+    },
+    {
+      "id": "ipr",
+      "name": "Intellectual Property (IPR)",
+      "case_types": [
+        { "id": "trademarks", "name": "Trademarks" },
+        { "id": "copyrights", "name": "Copyrights" },
+        { "id": "patents", "name": "Patents" },
+        { "id": "industrial_designs", "name": "Industrial Designs" },
+        { "id": "geographical_indications", "name": "Geographical Indications (GI)" },
+        { "id": "ip_infringement_licensing", "name": "IP Infringement & Licensing" }
+      ]
+    },
+    {
+      "id": "cyber_tech_law",
+      "name": "Cyber & Tech Law",
+      "case_types": [
+        { "id": "data_privacy_dpdp", "name": "Data Privacy & Protection (DPDP Act)" },
+        { "id": "it_act_offences", "name": "IT Act Offences" },
+        { "id": "online_defamation_harassment", "name": "Online Defamation & Harassment" },
+        { "id": "fintech_ai_compliance", "name": "FinTech & AI Compliance" }
+      ]
+    },
+    {
+      "id": "arbitration_adr",
+      "name": "Arbitration & ADR",
+      "case_types": [
+        { "id": "domestic_arbitration", "name": "Domestic Commercial Arbitration" },
+        { "id": "international_arbitration", "name": "International Commercial Arbitration" },
+        { "id": "mediation", "name": "Mediation" },
+        { "id": "conciliation", "name": "Conciliation" },
+        { "id": "lok_adalat", "name": "Lok Adalat Settlements" }
+      ]
+    },
+    {
+      "id": "motor_accident_insurance",
+      "name": "Motor Accident & Insurance",
+      "case_types": [
+        { "id": "mact_claims", "name": "Motor Accident Claims (MACT)" },
+        { "id": "third_party_liability", "name": "Third-Party Liability" },
+        { "id": "accidental_death_injury", "name": "Accidental Death & Injury Compensation" }
+      ]
+    },
+    {
+      "id": "environmental_law",
+      "name": "Environmental Law",
+      "case_types": [
+        { "id": "pollution_control", "name": "Pollution Control Disputes" },
+        { "id": "forest_wildlife_clearance", "name": "Forest & Wildlife Clearances" },
+        { "id": "ngt_petitions", "name": "NGT Petitions" }
+      ]
+    },
+    {
+      "id": "nri_legal_services",
+      "name": "NRI Legal Services",
+      "case_types": [
+        { "id": "nri_property_inheritance", "name": "NRI Property & Inheritance" },
+        { "id": "power_of_attorney", "name": "Power of Attorney (PoA)" },
+        { "id": "cross_border_family", "name": "Cross-Border Divorce & Custody" }
+      ]
+    }
+  ],
+  "courts_and_forums": [
+    {
+      "id": "constitutional_courts",
+      "category": "Constitutional Courts",
+      "forums": [
+        { "id": "supreme_court", "name": "Supreme Court of India" },
+        { "id": "high_court", "name": "High Court (Principal Seat / Bench)" }
+      ]
+    },
+    {
+      "id": "district_subordinate_courts",
+      "category": "District & Subordinate Courts",
+      "forums": [
+        { "id": "district_sessions_court", "name": "District & Sessions Court" },
+        { "id": "city_civil_court", "name": "City Civil Court / Principal Civil Court" },
+        { "id": "cjm_jmfc_mm_court", "name": "CJM / JMFC / Metropolitan Magistrate Court" },
+        { "id": "family_court", "name": "Family Court" },
+        { "id": "commercial_court", "name": "Commercial Court" },
+        { "id": "small_causes_court", "name": "Small Causes Court" },
+        { "id": "special_court_cbi", "name": "Special Court (CBI)" },
+        { "id": "special_court_ndps", "name": "Special Court (NDPS)" },
+        { "id": "special_court_pocso", "name": "Special Court (POCSO)" },
+        { "id": "special_court_scst", "name": "Special Court (SC/ST Act)" },
+        { "id": "special_court_eo", "name": "Economic Offences Court" },
+        { "id": "mahila_court", "name": "Mahila Court" },
+        { "id": "mact", "name": "Motor Accident Claims Tribunal (MACT)" }
+      ]
+    },
+    {
+      "id": "tribunals_appellate_bodies",
+      "category": "Tribunals & Appellate Authorities",
+      "forums": [
+        { "id": "nclt", "name": "National Company Law Tribunal (NCLT)" },
+        { "id": "nclat", "name": "National Company Law Appellate Tribunal (NCLAT)" },
+        { "id": "drt", "name": "Debt Recovery Tribunal (DRT)" },
+        { "id": "drat", "name": "Debt Recovery Appellate Tribunal (DRAT)" },
+        { "id": "dcdrc", "name": "District Consumer Disputes Redressal Commission (DCDRC)" },
+        { "id": "scdrc", "name": "State Consumer Disputes Redressal Commission (SCDRC)" },
+        { "id": "ncdrc", "name": "National Consumer Disputes Redressal Commission (NCDRC)" },
+        { "id": "rera", "name": "Real Estate Regulatory Authority (RERA)" },
+        { "id": "reat", "name": "Real Estate Appellate Tribunal (REAT)" },
+        { "id": "itat", "name": "Income Tax Appellate Tribunal (ITAT)" },
+        { "id": "cestat", "name": "Customs, Excise & Service Tax Appellate Tribunal (CESTAT)" },
+        { "id": "gstat", "name": "GST Appellate Tribunal (GSTAT)" },
+        { "id": "cat", "name": "Central Administrative Tribunal (CAT)" },
+        { "id": "sat_admin", "name": "State Administrative Tribunal (SAT)" },
+        { "id": "ngt", "name": "National Green Tribunal (NGT)" },
+        { "id": "aft", "name": "Armed Forces Tribunal (AFT)" },
+        { "id": "tdsat", "name": "Telecom Disputes Settlement & Appellate Tribunal (TDSAT)" },
+        { "id": "sat_securities", "name": "Securities Appellate Tribunal (SAT)" },
+        { "id": "labour_court", "name": "Labour Court & Industrial Tribunal" }
+      ]
+    },
+    {
+      "id": "quasi_judicial_adr",
+      "category": "Quasi-Judicial & ADR Bodies",
+      "forums": [
+        { "id": "revenue_courts", "name": "Revenue Courts (Tahsildar / RDO / Collector)" },
+        { "id": "lok_adalat", "name": "Lok Adalat & Permanent Lok Adalat" },
+        { "id": "mediation_centre", "name": "Mediation & Conciliation Centre" },
+        { "id": "cooperative_charity_registrar", "name": "Registrar of Co-operative Societies / Charity Commissioner" }
+      ]
+    }
+  ],
+  "designations": [
+    { "id": "advocate", "name": "Advocate" },
+    { "id": "senior_advocate", "name": "Senior Advocate" },
+    { "id": "aor", "name": "Advocate-on-Record (AOR)" },
+    { "id": "notary_public", "name": "Notary Public" },
+    { "id": "oath_commissioner", "name": "Oath Commissioner" },
+    { "id": "govt_pleader_pp", "name": "Government Pleader / Public Prosecutor" },
+    { "id": "mediator_arbitrator", "name": "Mediator / Arbitrator" }
+  ],
+  "service_types": [
+    { "id": "litigation", "name": "Litigation & Court Representation" },
+    { "id": "consultation_opinion", "name": "Legal Consultation & Written Opinion" },
+    { "id": "drafting_conveyancing", "name": "Drafting & Conveyancing (Notices, Deeds, Wills, Contracts)" },
+    { "id": "title_search_dd", "name": "Title Search & Due Diligence" },
+    { "id": "registration_compliance", "name": "Registration & Regulatory Compliance" },
+    { "id": "pro_bono_legal_aid", "name": "Pro Bono / Legal Aid (NALSA / SLSA)" }
+  ],
+  "case_stages": [
+    { "id": "pre_litigation", "name": "Pre-Litigation / Legal Notice" },
+    { "id": "trial_original", "name": "Trial / Original Suit" },
+    { "id": "appeal", "name": "Appeal" },
+    { "id": "revision", "name": "Revision" },
+    { "id": "review", "name": "Review" },
+    { "id": "execution", "name": "Execution Proceedings" },
+    { "id": "writ_slp", "name": "Writ / Special Leave Petition (SLP)" }
+  ],
+  "client_types": [
+    { "id": "individual", "name": "Individual" },
+    { "id": "corporate_msme", "name": "Corporate / MSME" },
+    { "id": "startup", "name": "Startup" },
+    { "id": "nri", "name": "NRI" },
+    { "id": "government_psu", "name": "Government / PSU" },
+    { "id": "ngo_trust", "name": "NGO / Trust" }
+  ],
+  "consultation_modes": [
+    { "id": "in_person", "name": "In-Person (Chamber / Court)" },
+    { "id": "video_call", "name": "Video Call" },
+    { "id": "phone_call", "name": "Phone Consultation" }
+  ]
+}

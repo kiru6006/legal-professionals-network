@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Button'
 
 export const ProfilePage: React.FC = () => {
   const [profileData] = useState({
-    name: 'Adv. Kirubakaran Srinivasan',
+    name: 'Kirubakaran Srinivasan',
     designation: 'Senior Advocate',
     barAssociation: 'Tamil Nadu Bar Council',
     enrollment: 'TN/2015/12345',

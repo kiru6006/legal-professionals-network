@@ -175,7 +175,7 @@ export const AppLayout: React.FC = () => {
                   }`}
               >
                 <User className="w-3.5 h-3.5 text-[#5F6368] shrink-0" />
-                <span className="truncate max-w-[100px] sm:max-w-none font-medium">Adv. Kirubakaran</span>
+                <span className="truncate max-w-[100px] sm:max-w-none font-medium">Kirubakaran</span>
               </Link>
             )}
           </div>

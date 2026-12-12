@@ -70,7 +70,7 @@ export const DesignSystemShowcasePage: React.FC = () => {
       title: 'State vs. Murugan (Appellate Reference)',
       client: 'K. Murugan',
       court: 'Madras High Court',
-      advocate: 'Adv. Kirubakaran',
+      advocate: 'Kirubakaran',
       priority: 'Urgent',
       status: 'Critical',
       fee: '₹1,50,000',
@@ -82,7 +82,7 @@ export const DesignSystemShowcasePage: React.FC = () => {
       title: 'Apex Infrastructure vs. Metro Corp',
       client: 'Apex Infra Ltd.',
       court: 'Principal Sessions Court, Salem',
-      advocate: 'Adv. Ramesh Kumar',
+      advocate: 'Ramesh Kumar',
       priority: 'High',
       status: 'In Progress',
       fee: '₹3,20,000',
@@ -94,7 +94,7 @@ export const DesignSystemShowcasePage: React.FC = () => {
       title: 'Southern Textiles Commercial Arbitration',
       client: 'Southern Textiles',
       court: 'Arbitration Tribunal, Coimbatore',
-      advocate: 'Adv. K. Balasubramanian',
+      advocate: 'K. Balasubramanian',
       priority: 'Normal',
       status: 'Completed',
       fee: '₹2,10,000',
@@ -106,7 +106,7 @@ export const DesignSystemShowcasePage: React.FC = () => {
       title: 'Public Interest Petition (Groundwater Rights)',
       client: 'Salem Environment Trust',
       court: 'Madras High Court (Writ Bench)',
-      advocate: 'Adv. Anitha Rajan',
+      advocate: 'Anitha Rajan',
       priority: 'High',
       status: 'Important',
       fee: 'Pro Bono',
@@ -118,7 +118,7 @@ export const DesignSystemShowcasePage: React.FC = () => {
       title: 'Bail Application u/s 439 CrPC',
       client: 'P. Selvam',
       court: 'District Sessions Court, Salem',
-      advocate: 'Adv. M. Senthil Nathan',
+      advocate: 'M. Senthil Nathan',
       priority: 'Urgent',
       status: 'Pending',
       fee: '₹45,000',
@@ -130,7 +130,7 @@ export const DesignSystemShowcasePage: React.FC = () => {
       title: 'Commercial Caveat in Land Title Claim',
       client: 'Velan Estates',
       court: 'Sub Court, Coimbatore',
-      advocate: 'Adv. Deepa Sundaram',
+      advocate: 'Deepa Sundaram',
       priority: 'Low',
       status: 'AI Review',
       fee: '₹35,000',
@@ -408,7 +408,7 @@ export const DesignSystemShowcasePage: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
               <Input
                 label="Normal Search Input"
-                placeholder="e.g. Adv. Kirubakaran"
+                placeholder="e.g. Kirubakaran"
                 leftIcon={<Search className="w-4 h-4" />}
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}

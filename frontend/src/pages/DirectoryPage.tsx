@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/Button'
 import { CardHighlightedTable, ColumnDef } from '@/components/tables/CardHighlightedTable'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { AdvocateFilterPanel, AdvocateFilters } from '@/components/search/AdvocateFilterPanel'
+import { AdvocateProfileModal, AdvocatePopupInput } from '@/components/profile/AdvocateProfileModal'
+import { cleanAdvocateName } from '@/lib/utils'
 
 const PAGE_SIZE = 1000
 
@@ -20,6 +22,7 @@ export const DirectoryPage: React.FC = () => {
   })
   const [page, setPage] = useState(0)
   const [selectedRecord, setSelectedRecord] = useState<DirectoryRecord | null>(null)
+  const [viewingProfile, setViewingProfile] = useState<AdvocatePopupInput | null>(null)
   const [claimSuccess, setClaimSuccess] = useState(false)
 
   useEffect(() => {
@@ -79,11 +82,11 @@ export const DirectoryPage: React.FC = () => {
       cell: (row) => (
         <div className="flex items-center">
           <div className="w-8 h-8 rounded-lg bg-[#E8F0FE] text-[#1A73E8] font-bold flex items-center justify-center mr-3 text-xs border border-[#1A73E8]/20 shrink-0">
-            {row.full_name.charAt(0)}
+            {cleanAdvocateName(row.full_name).charAt(0)}
           </div>
           <div>
             <div className="font-semibold text-[#202124] text-xs flex items-center gap-1.5">
-              {row.full_name}
+              {cleanAdvocateName(row.full_name)}
               {row.is_claimed && (
                 <span title="Verified Bar Member">
                   <Award className="w-3.5 h-3.5 text-[#34A853]" />
@@ -203,20 +206,35 @@ export const DirectoryPage: React.FC = () => {
           pageSizeOptions={[100, 500, 1000]}
           searchPlaceholder="Filter current page..."
           rowActions={(row) => (
-            row.is_claimed ? (
-              <Button variant="secondary" size="sm" className="h-7 text-xs">
+            <div className="flex items-center gap-1.5">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() =>
+                  setViewingProfile({
+                    id: row.id,
+                    full_name: cleanAdvocateName(row.full_name),
+                    enrollment_number: row.enrollment_number,
+                    district: row.district_name || row.district,
+                    bar_association: row.bar_association_name,
+                    is_verified: Boolean(row.is_claimed || row.is_verified),
+                  })
+                }
+                className="h-7 text-xs"
+              >
                 View Profile
               </Button>
-            ) : (
-              <Button
-                size="sm"
-                variant="brand"
-                onClick={() => handleClaim(row)}
-                className="h-7 text-xs font-semibold"
-              >
-                Claim Profile
-              </Button>
-            )
+              {!row.is_claimed && (
+                <Button
+                  size="sm"
+                  variant="brand"
+                  onClick={() => handleClaim(row)}
+                  className="h-7 text-xs font-semibold"
+                >
+                  Claim
+                </Button>
+              )}
+            </div>
           )}
         />
       </div>
@@ -240,11 +258,11 @@ export const DirectoryPage: React.FC = () => {
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-9 h-9 rounded-lg bg-[#E8F0FE] text-[#1A73E8] font-bold flex items-center justify-center text-xs border border-[#1A73E8]/20 shrink-0">
-                    {row.full_name.replace('Adv. ', '').charAt(0)}
+                    {cleanAdvocateName(row.full_name).charAt(0)}
                   </div>
                   <div className="min-w-0">
                     <div className="font-semibold text-[#202124] text-sm truncate">
-                      {row.full_name}
+                      {cleanAdvocateName(row.full_name)}
                     </div>
                     <span className="font-mono text-[11px] font-semibold text-[#5F6368] bg-[#F1F3F4] px-1.5 py-0.5 rounded">
                       {row.enrollment_number}
@@ -268,17 +286,30 @@ export const DirectoryPage: React.FC = () => {
                 )}
               </div>
 
-              <div className="pt-2 border-t border-[#F1F3F4]">
-                {row.is_claimed ? (
-                  <Button variant="secondary" size="sm" className="w-full h-9 text-xs">
-                    View Profile
-                  </Button>
-                ) : (
+              <div className="pt-2 border-t border-[#F1F3F4] flex gap-2">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() =>
+                    setViewingProfile({
+                      id: row.id,
+                      full_name: cleanAdvocateName(row.full_name),
+                      enrollment_number: row.enrollment_number,
+                      district: row.district_name || row.district,
+                      bar_association: row.bar_association_name,
+                      is_verified: Boolean(row.is_claimed || row.is_verified),
+                    })
+                  }
+                  className="flex-1 h-9 text-xs"
+                >
+                  View Profile
+                </Button>
+                {!row.is_claimed && (
                   <Button
                     size="sm"
                     variant="brand"
                     onClick={() => handleClaim(row)}
-                    className="w-full h-9 text-xs font-semibold"
+                    className="flex-1 h-9 text-xs font-semibold"
                   >
                     Claim Profile
                   </Button>
@@ -319,6 +350,12 @@ export const DirectoryPage: React.FC = () => {
       </div>
         </div>
       </div>
+
+      {/* View Profile Popup */}
+      <AdvocateProfileModal
+        advocate={viewingProfile}
+        onClose={() => setViewingProfile(null)}
+      />
 
       {/* Claim Modal */}
       {selectedRecord && (

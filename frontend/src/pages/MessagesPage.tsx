@@ -17,7 +17,7 @@ export const MessagesPage: React.FC = () => {
   const [conversations] = useState<Conversation[]>([
     {
       id: 'conv1',
-      advocate: 'Adv. Ramesh Kumar',
+      advocate: 'Ramesh Kumar',
       role: 'Senior Advocate (Chennai)',
       lastMessage: 'Corporate, import-export business. Disputed payment. Timeline is 3 weeks.',
       time: '1 hour ago',
@@ -25,7 +25,7 @@ export const MessagesPage: React.FC = () => {
     },
     {
       id: 'conv2',
-      advocate: 'Adv. Sanjay Kumar',
+      advocate: 'Sanjay Kumar',
       role: 'Advocate (Salem)',
       lastMessage: 'Court appearance request in Salem Sessions Court',
       time: '2 hours ago',
@@ -35,7 +35,7 @@ export const MessagesPage: React.FC = () => {
     },
     {
       id: 'conv3',
-      advocate: 'Adv. Priya Sharma',
+      advocate: 'Priya Sharma',
       role: 'Advocate (Bangalore)',
       lastMessage: 'Thank you for sharing the citation from High Court.',
       time: '1 day ago',
@@ -43,7 +43,7 @@ export const MessagesPage: React.FC = () => {
     },
     {
       id: 'conv4',
-      advocate: 'Adv. Anand Reddy',
+      advocate: 'Anand Reddy',
       role: 'Advocate (Chennai)',
       lastMessage: 'Drafting Caveat Petition for commercial appeal.',
       time: '3 days ago',
@@ -65,7 +65,7 @@ export const MessagesPage: React.FC = () => {
       },
       {
         sender: 'user',
-        text: "Happy to help, Adv. Ramesh. What's the client and brief?",
+        text: "Happy to help, Ramesh. What's the client and brief?",
         time: '1 hour ago',
       },
       {
@@ -77,7 +77,7 @@ export const MessagesPage: React.FC = () => {
     conv2: [
       {
         sender: 'peer',
-        text: 'Adv. Kirubakaran, requesting your assistance for court appearance on Monday before Principal Sessions Court, Salem.',
+        text: 'Kirubakaran, requesting your assistance for court appearance on Monday before Principal Sessions Court, Salem.',
         time: '2 hours ago',
       },
     ],

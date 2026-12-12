@@ -20,7 +20,7 @@ export const CommunityPage: React.FC = () => {
     {
       id: 'd1',
       title: 'Electronic Evidence in Cross-Examination: Section 65B & IT Act Admissibility',
-      author: 'Adv. Meera Sharma',
+      author: 'Meera Sharma',
       started: '2 weeks ago',
       participants: 34,
       messagesCount: 147,
@@ -35,7 +35,7 @@ export const CommunityPage: React.FC = () => {
     {
       id: 'd2',
       title: 'Recent Amendments to the DIA Act & Insolvency Timelines',
-      author: 'Adv. Rajesh Iyer',
+      author: 'Rajesh Iyer',
       started: '1 week ago',
       participants: 23,
       messagesCount: 89,
@@ -50,7 +50,7 @@ export const CommunityPage: React.FC = () => {
     {
       id: 'd3',
       title: 'Supreme Court Precedents on Adverse Possession & Burden of Proof',
-      author: 'Adv. Suresh Kumar',
+      author: 'Suresh Kumar',
       started: '4 days ago',
       participants: 15,
       messagesCount: 52,

@@ -19,6 +19,7 @@ import {
 import { RecommendedCandidate } from '@/types'
 import { Button } from '@/components/ui/Button'
 import { api } from '@/lib/api'
+import { cleanAdvocateName } from '@/lib/utils'
 
 interface CandidateResultCardProps {
   candidate: RecommendedCandidate
@@ -58,6 +59,7 @@ interface ProfileFullDetail {
 }
 
 export const CandidateResultCard: React.FC<CandidateResultCardProps> = ({ candidate }) => {
+  const displayName = cleanAdvocateName(candidate.full_name)
   // Modal states
   const [isProfileOpen, setIsProfileOpen] = useState(false)
   const [isChatOpen, setIsChatOpen] = useState(false)
@@ -71,7 +73,7 @@ export const CandidateResultCard: React.FC<CandidateResultCardProps> = ({ candid
   const [chatMessages, setChatMessages] = useState<Array<{ sender: 'user' | 'advocate'; text: string; time: string }>>([
     {
       sender: 'advocate',
-      text: `Hello! I am ${candidate.full_name}. How can I assist you with your legal matter today?`,
+      text: `Hello! I am ${displayName}. How can I assist you with your legal matter today?`,
       time: 'Just now',
     },
   ])
@@ -182,13 +184,13 @@ export const CandidateResultCard: React.FC<CandidateResultCardProps> = ({ candid
           {/* Header Section */}
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-full bg-[#F0EFEA] border border-[#D9D7D0] flex items-center justify-center text-[#171717] font-bold text-lg shrink-0">
-              {candidate.full_name.replace('Adv. ', '').charAt(0)}
+              {displayName.charAt(0)}
             </div>
 
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-base font-bold text-[#171717] tracking-tight truncate">
-                  {candidate.full_name}
+                  {displayName}
                 </h3>
                 {candidate.is_bar_verified && (
                   <span className="inline-flex items-center text-[11px] font-semibold text-[#2F6B4F] bg-[#F0EFEA] px-2 py-0.5 rounded border border-[#D9D7D0]">
@@ -319,11 +321,11 @@ export const CandidateResultCard: React.FC<CandidateResultCardProps> = ({ candid
             <div className="px-6 py-4 border-b border-[#D9D7D0] flex items-center justify-between bg-[#F0EFEA]">
               <div className="flex items-center space-x-3">
                 <div className="w-10 h-10 rounded-full bg-[#111111] text-white flex items-center justify-center font-bold text-sm">
-                  {candidate.full_name.replace('Adv. ', '').charAt(0)}
+                  {displayName.charAt(0)}
                 </div>
                 <div>
                   <div className="flex items-center space-x-2">
-                    <h2 className="text-base font-bold text-[#171717]">{candidate.full_name}</h2>
+                    <h2 className="text-base font-bold text-[#171717]">{displayName}</h2>
                     {candidate.is_bar_verified && (
                       <span className="inline-flex items-center text-[10px] font-semibold text-[#2F6B4F] bg-[#FFFFFF] px-2 py-0.5 rounded border border-[#D9D7D0]">
                         <ShieldCheck className="w-3 h-3 mr-1 text-[#2F6B4F]" />
@@ -537,13 +539,13 @@ export const CandidateResultCard: React.FC<CandidateResultCardProps> = ({ candid
               <div className="flex items-center space-x-3">
                 <div className="relative">
                   <div className="w-9 h-9 rounded-full bg-[#FFFFFF] text-[#111111] flex items-center justify-center font-bold text-sm">
-                    {candidate.full_name.replace('Adv. ', '').charAt(0)}
+                    {displayName.charAt(0)}
                   </div>
                   <span className="w-2.5 h-2.5 bg-[#2F6B4F] border-2 border-[#111111] rounded-full absolute bottom-0 right-0" />
                 </div>
                 <div>
                   <h3 className="font-bold text-sm leading-tight flex items-center gap-1.5">
-                    {candidate.full_name}
+                    {displayName}
                     {candidate.is_bar_verified && (
                       <ShieldCheck className="w-3.5 h-3.5 text-[#2F6B4F]" />
                     )}
@@ -643,7 +645,7 @@ export const CandidateResultCard: React.FC<CandidateResultCardProps> = ({ candid
                     Request Legal Service
                   </h2>
                   <p className="text-xs text-[#686868]">
-                    Engage <b>{candidate.full_name}</b> for representation or counsel
+                    Engage <b>{displayName}</b> for representation or counsel
                   </p>
                 </div>
               </div>
@@ -665,7 +667,7 @@ export const CandidateResultCard: React.FC<CandidateResultCardProps> = ({ candid
                   </div>
                   <h3 className="text-base font-bold text-[#171717]">Service Request Dispatched</h3>
                   <p className="text-xs text-[#686868] max-w-sm mx-auto">
-                    Your formal engagement request for <b>{selectedService}</b> has been transmitted to {candidate.full_name}. You will receive confirmation via notifications and email.
+                    Your formal engagement request for <b>{selectedService}</b> has been transmitted to {displayName}. You will receive confirmation via notifications and email.
                   </p>
                 </div>
               ) : (
