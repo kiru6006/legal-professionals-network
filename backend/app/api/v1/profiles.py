@@ -113,7 +113,7 @@ async def search_directory(
     districts: Optional[str] = Query(None, description="Comma-separated district names"),
     bar_associations: Optional[str] = Query(None, description="Comma-separated bar association names"),
     years: Optional[str] = Query(None, description="Comma-separated enrollment years"),
-    limit: int = Query(30, le=100),
+    limit: int = Query(1000, le=1000),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db),
 ):

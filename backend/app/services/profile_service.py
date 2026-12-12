@@ -272,7 +272,7 @@ class DirectoryService:
         bar_associations: Optional[List[str]] = None,
         years: Optional[List[int]] = None,
         status_filter: Optional[str] = None,
-        limit: int = 30,
+        limit: int = 1000,
         offset: int = 0,
     ) -> List[DirectoryRecord]:
         stmt = select(DirectoryRecord)
@@ -341,7 +341,6 @@ class DirectoryService:
         bar_stmt = (
             bar_stmt.group_by(DirectoryRecord.bar_association_name)
             .order_by(func.count(DirectoryRecord.id).desc(), DirectoryRecord.bar_association_name.asc())
-            .limit(200)
         )
         bar_rows = (await self.db.execute(bar_stmt)).all()
 

@@ -1,5 +1,6 @@
 import axios, { InternalAxiosRequestConfig } from 'axios'
 import { mockService } from '@/services/mockService'
+import directoryFacets from '@/data/directoryFacets.json'
 
 export const api = axios.create({
   baseURL: '/api/v1',
@@ -22,26 +23,8 @@ function handleMockRequest(url: string, _method: string, data?: any, params?: an
 
   // 0. Directory facets: /directory/facets
   if (cleanUrl === 'directory/facets' || cleanUrl.startsWith('directory/facets?')) {
-    const list = mockService.getDirectory({})
-    const distMap = new Map<string, number>()
-    const barMap = new Map<string, number>()
-    const yrMap = new Map<number, number>()
-    for (const r of list) {
-      const d = r.district || r.district_name
-      if (d) distMap.set(d, (distMap.get(d) || 0) + 1)
-      if (r.bar_association_name) barMap.set(r.bar_association_name, (barMap.get(r.bar_association_name) || 0) + 1)
-      const m = r.enrollment_number?.match(/\/(\d{4})$/)
-      if (m) {
-        const yr = Number(m[1])
-        yrMap.set(yr, (yrMap.get(yr) || 0) + 1)
-      }
-    }
     return {
-      data: {
-        districts: Array.from(distMap.entries()).map(([name, count]) => ({ name, count })),
-        bar_associations: Array.from(barMap.entries()).map(([name, count]) => ({ name, count })),
-        years: Array.from(yrMap.entries()).sort((a, b) => b[0] - a[0]).map(([year, count]) => ({ year, count })),
-      },
+      data: directoryFacets,
       status: 200,
       statusText: 'OK',
     }

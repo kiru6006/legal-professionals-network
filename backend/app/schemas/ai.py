@@ -26,6 +26,7 @@ class AskNetworkRequest(BaseModel):
     districts: Optional[List[str]] = None
     bar_associations: Optional[List[str]] = None
     years: Optional[List[int]] = None
+    limit: Optional[int] = Field(1000, ge=1, le=1000)
 
 
 class ParsedSearchParameters(BaseModel):

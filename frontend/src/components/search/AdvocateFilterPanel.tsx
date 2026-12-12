@@ -35,6 +35,7 @@ export const AdvocateFilterPanel: React.FC<AdvocateFilterPanelProps> = ({
   const [districtSearch, setDistrictSearch] = useState('')
   const [barSearch, setBarSearch] = useState('')
   const [yearSearch, setYearSearch] = useState('')
+  const [showAllBars, setShowAllBars] = useState(false)
 
   const [mobileExpanded, setMobileExpanded] = useState(false)
   const [openSections, setOpenSections] = useState({
@@ -106,6 +107,7 @@ export const AdvocateFilterPanel: React.FC<AdvocateFilterPanelProps> = ({
   const filteredBars = barAssociations.filter((b) =>
     b.name.toLowerCase().includes(barSearch.toLowerCase())
   )
+  const visibleBars = barSearch.trim() || showAllBars ? filteredBars : filteredBars.slice(0, 100)
   const filteredYears = years.filter((y) =>
     String(y.year).includes(yearSearch.trim())
   )
@@ -226,7 +228,7 @@ export const AdvocateFilterPanel: React.FC<AdvocateFilterPanelProps> = ({
                 ) : filteredBars.length === 0 ? (
                   <p className="text-[11px] text-[#80868B] py-1">No matching bar associations</p>
                 ) : (
-                  filteredBars.map((b) => (
+                  visibleBars.map((b) => (
                     <label
                       key={b.name}
                       className="flex items-center justify-between gap-2 text-xs text-[#202124] hover:bg-[#F5F7FB] px-1.5 py-1 rounded cursor-pointer"
@@ -243,6 +245,17 @@ export const AdvocateFilterPanel: React.FC<AdvocateFilterPanelProps> = ({
                       <span className="text-[10px] font-mono text-[#80868B] shrink-0">{b.count}</span>
                     </label>
                   ))
+                )}
+                {!barSearch.trim() && filteredBars.length > 100 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllBars((v) => !v)}
+                    className="w-full text-center text-[11px] font-semibold text-[#1A73E8] hover:underline py-1.5"
+                  >
+                    {showAllBars
+                      ? 'Show top 100'
+                      : `Show all ${filteredBars.length} bar associations`}
+                  </button>
                 )}
               </div>
             </>

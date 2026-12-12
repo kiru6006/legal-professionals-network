@@ -47,6 +47,7 @@ export const SearchPage: React.FC = () => {
         const response = await api.post('/ai/ask-network', {
           query: q,
           include_unclaimed: true,
+          limit: 1000,
           districts: activeFilters.districts.length > 0 ? activeFilters.districts : undefined,
           bar_associations:
             activeFilters.barAssociations.length > 0 ? activeFilters.barAssociations : undefined,

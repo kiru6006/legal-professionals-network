@@ -37,6 +37,7 @@ async def ask_network(
         districts=request.districts,
         bar_associations=request.bar_associations,
         years=request.years,
+        limit=request.limit or 1000,
     )
 
     # Audit the AI interaction

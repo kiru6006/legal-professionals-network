@@ -346,6 +346,7 @@ async def run_discovery_agent(
     districts: Optional[List[str]] = None,
     bar_associations: Optional[List[str]] = None,
     years: Optional[List[int]] = None,
+    limit: int = 1000,
 ) -> AskNetworkResponse:
     """
     Main discovery agent pipeline:
@@ -356,6 +357,7 @@ async def run_discovery_agent(
     5. Return explainable results
     """
     has_explicit_filters = bool(districts or bar_associations or years)
+    capped_limit = max(1, min(limit, 1000))
 
     # If user checked filters with empty query text, query directory directly
     if not query.strip() and has_explicit_filters:
@@ -364,7 +366,7 @@ async def run_discovery_agent(
             "",
             ParsedSearchParameters(),
             set(),
-            limit=24,
+            limit=capped_limit,
             districts=districts,
             bar_associations=bar_associations,
             years=years,
@@ -398,7 +400,7 @@ async def run_discovery_agent(
                 query,
                 ParsedSearchParameters(),
                 set(),
-                limit=24,
+                limit=capped_limit,
                 districts=districts,
                 bar_associations=bar_associations,
                 years=years,
@@ -553,7 +555,7 @@ async def run_discovery_agent(
     # Step 4: Merge synced Bar Council directory records if requested or few claimed matches
     if include_unclaimed or len(matches) < 10:
         seen_enrollments = {m.enrollment_number for m in matches if m.enrollment_number}
-        remaining_slots = max(16, 24 - len(matches))
+        remaining_slots = max(1, capped_limit - len(matches))
         dir_matches = await _search_directory_records(
             db,
             query,
@@ -570,7 +572,7 @@ async def run_discovery_agent(
         intent_detected=intent,
         confidence=confidence_score,
         parsed_parameters=params,
-        recommendations=matches[:24],
+        recommendations=matches[:capped_limit],
         alternative_suggestions=_build_suggestions(params, len(matches)),
     )
 

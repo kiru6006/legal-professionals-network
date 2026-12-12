@@ -7,7 +7,7 @@ import { CardHighlightedTable, ColumnDef } from '@/components/tables/CardHighlig
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { AdvocateFilterPanel, AdvocateFilters } from '@/components/search/AdvocateFilterPanel'
 
-const PAGE_SIZE = 30
+const PAGE_SIZE = 1000
 
 export const DirectoryPage: React.FC = () => {
   const [records, setRecords] = useState<DirectoryRecord[]>([])
@@ -199,6 +199,8 @@ export const DirectoryPage: React.FC = () => {
           headerTheme="crimson"
           getRowIndicatorColor={(row) => (row.is_claimed ? 'green' : 'blue')}
           isLoading={loading}
+          initialPageSize={1000}
+          pageSizeOptions={[100, 500, 1000]}
           searchPlaceholder="Filter current page..."
           rowActions={(row) => (
             row.is_claimed ? (

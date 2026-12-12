@@ -410,7 +410,7 @@ export function CardHighlightedTable<T extends { id: string | number }>({
           <tbody>
             {isLoading ? (
               // Loading Skeleton Rows
-              Array.from({ length: pageSize }).map((_, rIdx) => (
+              Array.from({ length: Math.min(pageSize, 10) }).map((_, rIdx) => (
                 <tr key={rIdx} className="card-row animate-pulse">
                   {selectable && <td className="w-10 text-center"><div className="w-4 h-4 bg-[#E0E0E0] rounded mx-auto" /></td>}
                   {columns
