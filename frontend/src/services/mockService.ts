@@ -437,7 +437,7 @@ export const mockService = {
     let name = 'Advocate Legal Practitioner'
     const nameMatch = text.match(/(?:adv\.?|advocate)\s+([a-zA-Z\.\s]{3,30})/i)
     if (nameMatch) {
-      name = `Adv. ${nameMatch[1].trim()}`
+      name = nameMatch[1].trim()
     }
 
     return {
