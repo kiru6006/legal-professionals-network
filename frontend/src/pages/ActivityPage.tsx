@@ -20,6 +20,7 @@ import {
 import { Button } from '@/components/ui/Button'
 import { AdvocateProfileModal, AdvocatePopupInput } from '@/components/profile/AdvocateProfileModal'
 import { api } from '@/lib/api'
+import { DATASET_STATS } from '@/lib/datasetStats'
 import { cleanAdvocateName } from '@/lib/utils'
 
 interface ActivityEvent {
@@ -152,7 +153,7 @@ export const ActivityPage: React.FC = () => {
       id: 'n-4',
       category: 'system',
       title: 'Tamil Nadu Bar Council Directory Synced',
-      body: '80,623 deduplicated advocate records across 55 districts & 2,048 bar associations are live.',
+      body: `${DATASET_STATS.total_advocates.toLocaleString()} deduplicated advocate records across ${DATASET_STATS.total_districts} districts & ${DATASET_STATS.total_bars.toLocaleString()} recognized bar associations are live.`,
       time: 'Today',
       unread: false,
       actionLabel: 'Browse Directory',
@@ -476,10 +477,10 @@ export const ActivityPage: React.FC = () => {
                 Indexed Advocates
               </span>
               <span className="text-xl font-bold font-mono text-[#202124] mt-1 block">
-                {(stats?.total_advocates ?? 80623).toLocaleString()}
+                {(stats?.total_advocates ?? DATASET_STATS.total_advocates).toLocaleString()}
               </span>
               <span className="text-[11px] text-[#5F6368]">
-                {stats?.total_districts ?? 55} districts · {(stats?.total_bars ?? 2048).toLocaleString()} bars
+                {stats?.total_districts ?? DATASET_STATS.total_districts} districts · {(stats?.total_bars ?? DATASET_STATS.total_bars).toLocaleString()} bars
               </span>
             </div>
 
@@ -620,7 +621,7 @@ export const ActivityPage: React.FC = () => {
                           <div className="mt-2.5 p-3 rounded-xl bg-[#F5F7FB] border border-[#DADCE0] text-[11px] font-mono text-[#202124] space-y-1">
                             <div>Event: {ev.event_type}</div>
                             <div>Intent: {ev.metadata?.intent_detected || 'N/A'}</div>
-                            <div>Data Sources: directory_records ({stats?.total_advocates ?? 80623}), professional_profiles</div>
+                            <div>Data Sources: directory_records ({stats?.total_advocates ?? DATASET_STATS.total_advocates}), professional_profiles</div>
                             <div>Governance: Deterministic SQL filter + verified Bar Council roll match</div>
                           </div>
                         )}
@@ -661,7 +662,7 @@ export const ActivityPage: React.FC = () => {
                   />
                   <span>
                     <b className="text-[#202124] block">Include Bar Council Directory</b>
-                    <span className="text-[11px] text-[#5F6368]">Search all 80,623 enrolled advocates.</span>
+                    <span className="text-[11px] text-[#5F6368]">Search all {(stats?.total_advocates ?? DATASET_STATS.total_advocates).toLocaleString()} enrolled advocates.</span>
                   </span>
                 </label>
 

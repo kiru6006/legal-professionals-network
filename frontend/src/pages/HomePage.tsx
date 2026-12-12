@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   Search,
@@ -17,11 +17,39 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import legalTaxonomy from '@/data/legalTaxonomy.json'
+import { DATASET_STATS, type DatasetStats } from '@/lib/datasetStats'
+import { api } from '@/lib/api'
 
 export const HomePage: React.FC = () => {
   const navigate = useNavigate()
   const [naturalQuery, setNaturalQuery] = useState('')
   const [claimQuery, setClaimQuery] = useState('')
+  const [liveStats, setLiveStats] = useState<DatasetStats>(DATASET_STATS)
+
+  useEffect(() => {
+    let active = true
+    api
+      .get('/directory/facets')
+      .then((res) => {
+        if (!active || !res.data) return
+        const districts = res.data.districts || []
+        const bars = res.data.bar_associations || []
+        const years = res.data.years || []
+        const totalAdv = districts.reduce((sum: number, d: { count: number }) => sum + (d.count || 0), 0)
+        if (totalAdv > 0) {
+          setLiveStats({
+            total_advocates: totalAdv,
+            total_districts: districts.length,
+            total_bars: bars.length,
+            total_years: years.length,
+          })
+        }
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -44,9 +72,9 @@ export const HomePage: React.FC = () => {
   ]
 
   const stats = [
-    { label: 'Bar Council Advocates', value: '80,623', to: '/directory' },
-    { label: 'Tamil Nadu Districts', value: '55', to: '/directory' },
-    { label: 'Bar Associations', value: '2,048', to: '/directory' },
+    { label: 'Bar Council Advocates', value: liveStats.total_advocates.toLocaleString(), to: '/directory' },
+    { label: 'Districts', value: liveStats.total_districts.toLocaleString(), to: '/directory' },
+    { label: 'Bar Associations', value: liveStats.total_bars.toLocaleString(), to: '/directory' },
     { label: 'Practice Areas', value: String(legalTaxonomy.practice_areas.length), to: '/network' },
     {
       label: 'Courts & Forums',
@@ -183,7 +211,7 @@ export const HomePage: React.FC = () => {
             type="text"
             value={naturalQuery}
             onChange={(e) => setNaturalQuery(e.target.value)}
-            placeholder="Describe what you need or search 80,623 advocates by name, district, court, or roll no..."
+            placeholder={`Describe what you need or search ${liveStats.total_advocates.toLocaleString()} advocates by name, district, court, or roll no...`}
             className="w-full pl-10 pr-28 py-2.5 text-xs sm:text-sm bg-[#F8F9FA] focus:bg-white border border-[#DADCE0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1A73E8] text-[#202124] placeholder-[#80868B]"
           />
           <Button
@@ -222,7 +250,7 @@ export const HomePage: React.FC = () => {
               Claim &amp; Verify Your Bar Council Profile
             </h2>
             <p className="text-[11px] text-[#1E6F3A]">
-              Already enrolled in the Tamil Nadu Bar Council? Look up your name or roll number across 80,623 records to claim your verified badge.
+              Already enrolled in the Tamil Nadu Bar Council? Look up your name or roll number across {liveStats.total_advocates.toLocaleString()} records to claim your verified badge.
             </p>
           </div>
         </div>

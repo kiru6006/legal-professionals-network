@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/Button'
 import { AdvocateProfileModal, AdvocatePopupInput } from '@/components/profile/AdvocateProfileModal'
 import legalTaxonomy from '@/data/legalTaxonomy.json'
 import { api } from '@/lib/api'
+import { DATASET_STATS } from '@/lib/datasetStats'
 import { cleanAdvocateName } from '@/lib/utils'
 
 interface PeerAdvocate {
@@ -555,7 +556,7 @@ export const NetworkPage: React.FC = () => {
                   to={`/search?q=${encodeURIComponent(activeCircle.name)}`}
                   className="text-[#1A73E8] font-semibold hover:underline"
                 >
-                  Search 80,623 Bar Council advocates →
+                  Search {DATASET_STATS.total_advocates.toLocaleString()} Bar Council advocates →
                 </Link>
               </div>
             ) : (

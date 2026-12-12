@@ -1,6 +1,7 @@
 import axios, { InternalAxiosRequestConfig } from 'axios'
 import { mockService } from '@/services/mockService'
 import directoryFacets from '@/data/directoryFacets.json'
+import { DATASET_STATS } from './datasetStats'
 
 export const api = axios.create({
   baseURL: '/api/v1',
@@ -72,9 +73,9 @@ function handleMockRequest(url: string, _method: string, data?: any, params?: an
     return {
       data: {
         stats: {
-          total_advocates: 80623,
-          total_districts: 55,
-          total_bars: 2048,
+          total_advocates: DATASET_STATS.total_advocates,
+          total_districts: DATASET_STATS.total_districts,
+          total_bars: DATASET_STATS.total_bars,
           verified_profiles: 2,
           total_ai_events: 2,
         },
