@@ -32,25 +32,6 @@ export const ServicesPage: React.FC = () => {
   const [matchedResults, setMatchedResults] = useState<any[] | null>(null)
   const [viewingProfile, setViewingProfile] = useState<AdvocatePopupInput | null>(null)
 
-  const [serviceRequests, setServiceRequests] = useState([
-    {
-      id: 'sr1',
-      advocate: 'Sanjay Kumar',
-      service: 'Litigation & Court Representation',
-      details: 'Criminal matter in Salem Sessions Court (Bail & trial argument)',
-      date: 'Monday, 15 December',
-      status: 'awaiting',
-    },
-    {
-      id: 'sr2',
-      advocate: 'Priya Sharma (referred by Ramesh)',
-      service: 'Legal Consultation & Written Opinion',
-      details: 'Constitutional law precedents on electronic record admissibility',
-      date: 'Within 5 business days',
-      status: 'awaiting',
-    },
-  ])
-
   const activePracticeArea =
     legalTaxonomy.practice_areas.find((p) => p.id === selectedPracticeArea) ||
     legalTaxonomy.practice_areas[0]
@@ -118,12 +99,6 @@ export const ServicesPage: React.FC = () => {
   const handleFindMatches = async (e: React.FormEvent) => {
     e.preventDefault()
     await fetchServiceMatches(true)
-  }
-
-  const handleAction = (id: string, action: 'accepted' | 'declined') => {
-    setServiceRequests((prev) =>
-      prev.map((req) => (req.id === id ? { ...req, status: action } : req))
-    )
   }
 
   return (
@@ -432,65 +407,17 @@ export const ServicesPage: React.FC = () => {
         </section>
       )}
 
-      {/* 3. INCOMING SERVICE REQUESTS */}
-      <section className="bg-white rounded-2xl border border-[#DADCE0] p-5 sm:p-6 shadow-xs space-y-4">
-        <div>
-          <h2 className="text-sm font-bold uppercase tracking-wider text-[#202124]">
-            Your Service Requests
-          </h2>
-          <p className="text-xs text-[#5F6368]">
-            Recent engagement requests received from colleagues:
-          </p>
-        </div>
-
-        <div className="space-y-3">
-          {serviceRequests.map((req) => (
-            <div
-              key={req.id}
-              className="border border-[#DADCE0] rounded-xl p-4 bg-[#F8F9FA] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
-            >
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-bold text-[#202124]">{cleanAdvocateName(req.advocate)}</span>
-                  <span className="font-medium text-[#1A73E8] bg-[#E8F0FE] px-2 py-0.5 rounded-full">
-                    {req.service}
-                  </span>
-                </div>
-                <p className="text-[#5F6368]">{req.details}</p>
-                <p className="text-[11px] text-[#80868B]">
-                  Timeline: <b className="text-[#202124]">{req.date}</b>
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                {req.status === 'awaiting' ? (
-                  <>
-                    <Button
-                      size="sm"
-                      onClick={() => handleAction(req.id, 'accepted')}
-                      className="h-8 text-xs bg-[#188038] hover:bg-emerald-700 text-white"
-                    >
-                      Accept
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => handleAction(req.id, 'declined')}
-                      className="h-8 text-xs"
-                    >
-                      Decline
-                    </Button>
-                  </>
-                ) : req.status === 'accepted' ? (
-                  <span className="text-xs font-semibold text-[#188038]">✓ Accepted</span>
-                ) : (
-                  <span className="text-xs font-semibold text-[#C70234]">Declined</span>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      {/* 3. LINK TO ACTIVITY INBOX FOR INCOMING REQUESTS */}
+      <div className="bg-white rounded-xl border border-[#DADCE0] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="text-[#5F6368]">
+          Looking for incoming or outgoing service requests? Manage them in one place under <b>Activity</b>.
+        </span>
+        <Link to="/activity">
+          <Button variant="secondary" size="sm" className="h-7 text-xs">
+            Open Latest Requests →
+          </Button>
+        </Link>
+      </div>
 
       {/* View Profile Popup */}
       <AdvocateProfileModal

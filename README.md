@@ -5,7 +5,19 @@
 
 > 🌐 **Live Public Web App**: [https://kiru6006.github.io/legal-professionals-network/](https://kiru6006.github.io/legal-professionals-network/)
 >
-> 🚀 **Zero-Configuration Run**: The application works immediately in the browser via GitHub Pages with full client-side deterministic search, AI profile extraction, and authentic Tamil Nadu advocate directory seed data. It also seamlessly connects to the Docker Compose backend (`docker-compose up -d`) when running locally.
+> 🚀 **Zero-Configuration Run**: Works in the browser via GitHub Pages (with full static facets & client fallback) and connects to the live FastAPI + SQLite/PostgreSQL backend (`http://127.0.0.1:8000`) when running locally.
+
+## Current Production Snapshot (Implemented)
+
+- **Synced Advocate Dataset**: `80,623` unique, deduplicated Tamil Nadu Bar Council records (`55` districts, `2,048` bar associations, `75` enrollment years `1951`–`2025`), stored without `Adv.` prefix in `backend/legalnet.db` and exported in `docs/tn_advocates.{json,csv,xlsx}`.
+- **6-Tab Information Architecture** (Zero duplication):
+  1. **Discover** (`/discover`) — Compact command center, natural-language search, inline **Claim & Verify Bar Council Profile** lookup banner, live stats pulse, categorized feature hub, and quick Services/Courts jump links.
+  2. **Directory** (`/directory`) — Official Bar Council Registry with single compact search, **District / Bar Association / Enrollment Year** checkbox sidebar, `1,000` records/page, Claim Profile, and `View Profile` popup.
+  3. **Network** (`/network`) — 3-tab peer graph: **My Connections**, **Pending Invitations** (Accept/Decline), and **Practice Circles** (`16` fields, `1,000` live advocates loaded per circle).
+  4. **Services** (`/services`) — Full **India Legal Taxonomy v1.0** service builder (`6` service types, `16` practice areas, case types incl. POCSO/NDPS/Bail/Divorce/RERA/IBC/Writ, `38` courts/forums, `7` designations, `7` stages, `6` client types, `3` consultation modes) + `1,000` live matched advocates.
+  5. **Messages** (`/messages`) — Encrypted 1-on-1 peer consultation & referral threads (2-col desktop, single-panel mobile).
+  6. **Activity** (`/activity`) — Unified 3-tab daily action & governance hub: **Latest Requests** (Accept/Decline/Chat), **Notifications** (alerts + mark all read), and **AI Audit** (live `audit_logs` stream up to `1,000` events + grounding controls).
+- **Mobile App View (PWA / Capacitor Ready)**: `manifest.json`, safe-area insets, 5-tab mobile bottom navigation bar, mobile card views, and a desktop **Mobile View (`430px`)** preview toggle.
 
 ## 1. Product Vision
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { MapPin, CheckCircle, Award, Search, ChevronLeft, ChevronRight } from 'lucide-react'
 import { DirectoryRecord } from '@/types'
 import { api } from '@/lib/api'
@@ -12,9 +13,10 @@ import { cleanAdvocateName } from '@/lib/utils'
 const PAGE_SIZE = 1000
 
 export const DirectoryPage: React.FC = () => {
+  const [searchParams] = useSearchParams()
   const [records, setRecords] = useState<DirectoryRecord[]>([])
   const [loading, setLoading] = useState(true)
-  const [searchQuery, setSearchQuery] = useState('')
+  const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '')
   const [filters, setFilters] = useState<AdvocateFilters>({
     districts: [],
     barAssociations: [],

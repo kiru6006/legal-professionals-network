@@ -315,3 +315,13 @@ The SQLAlchemy 2.0 ORM layer is engineered to be dialect-agnostic:
 - **Primary / Production**: PostgreSQL 16 with `UUID`, `JSONB`, `ARRAY`, and `pgvector.sqlalchemy.Vector`.
 - **Local Embedded Development**: SQLite (`aiosqlite`) using standard `GUID` type decorators, JSON serialization, and deterministic SQL filtering fallback.
 - **Switching**: Driven purely by `DATABASE_URL` in `.env` without altering application logic or database queries.
+
+
+---
+
+## Synced Production Dataset & Legal Taxonomy (Current Build)
+
+- **Bar Council Dataset**: `80,623` deduplicated advocate records synced into `directory_records` (`backend/legalnet.db`) via batch importer `backend/app/scripts/seed_directory.py` from `docs/tn_advocates.json` (`80,603` unique rows also exported to `docs/tn_advocates.csv` and `docs/tn_advocates.xlsx`).
+- **Clean Record Schema**: `enrollment_number`, `enrollment_year`, `total_experience`, `full_name` (no `Adv.` prefix), `gender`, `father_name` (private / omitted from public directory responses), `bar_association_name`, `district_name`.
+- **Deduplication**: Normalized `enrollment_number` (`strip().upper().replace(" ", "")`) enforced in both PDF extraction and DB seed scripts.
+- **India Legal Taxonomy (`v1.0`)**: Stored in `backend/app/data/legal_taxonomy.json` and `frontend/src/data/legalTaxonomy.json` (`16` practice areas, case types incl. POCSO/NDPS/Bail/Divorce/RERA/IBC/Writ, `38` courts/forums, `7` designations, `6` service types, `7` case stages, `6` client types, `3` consultation modes).

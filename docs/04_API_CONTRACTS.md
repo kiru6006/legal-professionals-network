@@ -230,3 +230,17 @@ The backend exposes a **RESTful JSON API** coupled with a **WebSocket endpoint**
   {"type": "RESULT", "data": { ... }}
   {"type": "DONE"}
   ```
+
+
+---
+
+## Implemented Live Endpoints (Current Build)
+
+| Method & Path | Purpose | Key Parameters / Notes |
+|---|---|---|
+| `GET /api/v1/directory/facets` | Live facet counts from `directory_records` | Optional `districts` (comma-separated) narrows `bar_associations` & `years`. Returns all `55` districts, `2,048` bar associations, `75` enrollment years. |
+| `GET /api/v1/directory` | Live server-side Bar Directory search | `q`, `districts`, `bar_associations`, `years`, `limit` (default/max `1000`), `offset`. |
+| `POST /api/v1/ai/ask-network` | Hybrid AI + Bar Directory search | `query`, `include_unclaimed=true`, `districts[]`, `bar_associations[]`, `years[]`, `limit` (default/max `1000`). Merges verified `professional_profiles` + synced `directory_records`. |
+| `GET /api/v1/ai/activity` | Live AI audit trail & DB index stats | `limit` (default/max `1000`). Reads `audit_logs` (`AI_%`) + live counts from `directory_records` and `professional_profiles`. |
+| `GET /api/v1/profiles/{id}` | Full advocate profile popup data | Checks `professional_profiles` first, falls back cleanly to `directory_records` (zero 404s on unclaimed Bar records). |
+| `GET /api/v1/taxonomy/full` | Complete India Legal Taxonomy JSON (`v1.0`) | Serves `backend/app/data/legal_taxonomy.json` (`16` practice areas, case types, `38` courts/forums, `7` designations, `6` service types, `7` stages, `6` client types, `3` consultation modes). |

@@ -131,3 +131,15 @@ For each feature to be accepted:
 3. **Grounding Guarantee**: 0% hallucinated qualifications verified through automated regression tests.
 4. **Deterministic Security**: All private contact information masked by default.
 5. **Responsive UX**: Optimized for desktop monitors and mobile browser viewports.
+
+
+---
+
+## Completed Milestones (Latest Build)
+
+- [x] Extracted, cleaned (no `Adv.` prefix), and deduplicated `80,603` Tamil Nadu Bar Council advocates into `docs/tn_advocates.{json,csv,xlsx}` and synced `80,623` unique records into `backend/legalnet.db`.
+- [x] Implemented live DB facet endpoint (`GET /api/v1/directory/facets`) and multi-value checkbox filtering (`District`, `Bar Association`, `Enrollment Year`) across `Directory` and `Search` with `1,000` records/page across all menu categories.
+- [x] Integrated full **India Legal Taxonomy v1.0** (`16` practice areas, case types, `38` courts/forums, `6` service types, designations, stages, client types, consultation modes) across `Network` (Practice Circles) and `Services`.
+- [x] Created reusable `AdvocateProfileModal` popup wired to `View Profile` across all screens with backend `directory_records` fallback.
+- [x] Consolidated navigation into clean 6-tab IA (`Discover`, `Directory`, `Network`, `Services`, `Messages`, `Activity` with Latest Requests + Notifications + live AI Audit), moved `Claim Profile` into `Discover`, removed `Design System` page.
+- [x] Added PWA manifest, mobile bottom navigation bar, responsive mobile card/chat views, and desktop `430px` Mobile View preview toggle.

@@ -186,3 +186,22 @@ src/
     ├── AppLayout.tsx          # Authenticated topbar & sidebar
     └── PublicLayout.tsx       # Welcome & public directory layout
 ```
+
+
+---
+
+## Implemented Production UI & Information Architecture (Current Build)
+
+### Final 6-Tab Top Navigation (Zero Overlap)
+- **Discover** (`/discover` — `HomePage.tsx`): Compact welcome + natural-language search, inline **Claim & Verify Bar Council Profile** quick-lookup banner (`→ /directory?q=...`), live 5-stat pulse strip (`80,623` advocates, `55` districts, `2,048` bars, `16` practice areas, `38` forums), 3-column categorized feature hub, and quick Services & Courts jump chips.
+- **Directory** (`/directory` — `DirectoryPage.tsx`): Single compact search bar, `AdvocateFilterPanel` (District, Bar Association, Enrollment Year checkboxes), `1,000` records/page, desktop `CardHighlightedTable` (`searchable={false}`) + mobile card list, Claim modal, and `AdvocateProfileModal` popup.
+- **Network** (`/network` — `NetworkPage.tsx`): 3-tab peer graph (**My Connections**, **Pending Invitations**, **Practice Circles** across all `16` fields loading `1,000` live Bar Council advocates per circle).
+- **Services** (`/services` — `ServicesPage.tsx`): Full India Legal Taxonomy v1.0 service builder + `1,000` live DB matched advocates + `AdvocateProfileModal` popup.
+- **Messages** (`/messages` — `MessagesPage.tsx`): 2-column desktop / single-panel mobile 1-on-1 encrypted consultation & referral threads.
+- **Activity** (`/activity` — `ActivityPage.tsx`): Unified 3-tab daily action & governance hub (**Latest Requests**, **Notifications**, **AI Audit** with live `audit_logs` up to `1,000` events & persisted AI governance controls).
+- **Profile** (`/profile` — `ProfilePage.tsx`) & **AI Profile Setup** (`/profile/ai-assist` — `AIAssistPage.tsx`).
+- **Removed**: `DesignSystemShowcasePage` removed from routes/nav; `Claim Profile` moved out of top navbar into `Discover`; `Adv.` prefix removed across all DB records and UI components (`cleanAdvocateName`).
+
+### Mobile App View (PWA / Capacitor Ready)
+- `frontend/public/manifest.json` (`display: "standalone"`) + mobile viewport & safe-area CSS (`frontend/index.html`, `frontend/src/index.css`).
+- Fixed 5-tab mobile bottom navigation (`Discover`, `Directory`, `Network`, `Services`, `Profile`) + desktop **Mobile View (`430px`)** preview toggle in `AppLayout.tsx`.

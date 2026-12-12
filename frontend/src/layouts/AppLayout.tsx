@@ -7,7 +7,6 @@ import {
   MessageSquare,
   Activity,
   User,
-  ShieldCheck,
   Scale,
   Menu,
   X,
@@ -26,7 +25,7 @@ export const AppLayout: React.FC = () => {
     { label: 'Network', path: '/network', icon: <Users className="w-4 h-4 mr-2" /> },
     { label: 'Services', path: '/services', icon: <Briefcase className="w-4 h-4 mr-2" /> },
     { label: 'Messages', path: '/messages', icon: <MessageSquare className="w-4 h-4 mr-2" /> },
-    { label: 'AI Activity', path: '/activity', icon: <Activity className="w-4 h-4 mr-2" /> },
+    { label: 'Activity', path: '/activity', icon: <Activity className="w-4 h-4 mr-2" /> },
   ]
 
   const mobileTabs = [
@@ -152,16 +151,6 @@ export const AppLayout: React.FC = () => {
                 <Smartphone className="w-3.5 h-3.5 text-[#C70234]" />
                 <span>Mobile View</span>
               </button>
-            )}
-
-            {!mobilePreview && (
-              <Link
-                to="/directory"
-                className="hidden sm:inline-flex items-center text-xs font-semibold text-[#188038] bg-[#E6F4EA] border border-[#34A853]/30 px-3 py-1.5 rounded-lg hover:bg-[#D4EDDA] transition-colors"
-              >
-                <ShieldCheck className="w-3.5 h-3.5 mr-1 text-[#34A853]" />
-                Claim Profile
-              </Link>
             )}
 
             {!mobilePreview && (

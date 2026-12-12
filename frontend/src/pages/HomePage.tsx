@@ -13,6 +13,7 @@ import {
   BookOpen,
   ChevronRight,
   Building2,
+  ShieldCheck,
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import legalTaxonomy from '@/data/legalTaxonomy.json'
@@ -20,11 +21,18 @@ import legalTaxonomy from '@/data/legalTaxonomy.json'
 export const HomePage: React.FC = () => {
   const navigate = useNavigate()
   const [naturalQuery, setNaturalQuery] = useState('')
+  const [claimQuery, setClaimQuery] = useState('')
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!naturalQuery.trim()) return
     navigate(`/search?q=${encodeURIComponent(naturalQuery.trim())}`)
+  }
+
+  const handleClaimSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    const q = claimQuery.trim()
+    navigate(q ? `/directory?q=${encodeURIComponent(q)}` : '/directory')
   }
 
   const quickQueries = [
@@ -110,8 +118,8 @@ export const HomePage: React.FC = () => {
           icon: BookOpen,
         },
         {
-          label: 'AI Activity & Audit Log',
-          desc: 'Live search audit trail, data sources & controls',
+          label: 'Activity, Requests & AI Audit',
+          desc: 'Latest service requests, notifications & AI logs',
           path: '/activity',
           icon: Activity,
         },
@@ -203,7 +211,41 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. LIVE NETWORK PULSE STRIP */}
+      {/* 2. CLAIM YOUR BAR COUNCIL PROFILE BANNER */}
+      <section className="bg-[#E6F4EA]/70 border border-[#34A853]/30 rounded-2xl p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-[#188038] text-white flex items-center justify-center shrink-0">
+            <ShieldCheck className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-xs sm:text-sm font-bold text-[#134E26]">
+              Claim &amp; Verify Your Bar Council Profile
+            </h2>
+            <p className="text-[11px] text-[#1E6F3A]">
+              Already enrolled in the Tamil Nadu Bar Council? Look up your name or roll number across 80,623 records to claim your verified badge.
+            </p>
+          </div>
+        </div>
+
+        <form onSubmit={handleClaimSubmit} className="flex items-center gap-2 shrink-0 w-full md:w-auto">
+          <input
+            type="text"
+            value={claimQuery}
+            onChange={(e) => setClaimQuery(e.target.value)}
+            placeholder="Name or Roll No (e.g. TN/9/1988)"
+            className="flex-1 md:w-60 px-3 py-1.5 text-xs bg-white border border-[#34A853]/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#188038] text-[#202124]"
+          />
+          <Button
+            type="submit"
+            size="sm"
+            className="h-8 px-3.5 text-xs bg-[#188038] hover:bg-emerald-700 text-white shrink-0"
+          >
+            Claim Profile →
+          </Button>
+        </form>
+      </section>
+
+      {/* 3. LIVE NETWORK PULSE STRIP */}
       <section className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
         {stats.map((st) => (
           <Link
