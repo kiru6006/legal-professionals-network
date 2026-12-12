@@ -95,13 +95,23 @@ async def update_services(
 
 @directory_router.get("/facets")
 async def get_directory_facets(
-    districts: Optional[str] = Query(None, description="Comma-separated districts to narrow bar associations"),
+    q: Optional[str] = Query(None, description="Search query to compute found vs total facet counts"),
+    districts: Optional[str] = Query(None, description="Comma-separated selected districts"),
+    bar_associations: Optional[str] = Query(None, description="Comma-separated selected bar associations"),
+    years: Optional[str] = Query(None, description="Comma-separated selected enrollment years"),
     db: AsyncSession = Depends(get_db),
 ):
-    """Return distinct districts, bar associations, and enrollment years with counts from DB."""
+    """Return distinct districts, bar associations, and enrollment years with found & total counts from DB."""
     svc = DirectoryService(db)
     district_list = [d.strip() for d in districts.split(",") if d.strip()] if districts else None
-    return await svc.get_facets(districts=district_list)
+    bar_list = [b.strip() for b in bar_associations.split(",") if b.strip()] if bar_associations else None
+    year_list = [int(y.strip()) for y in years.split(",") if y.strip().isdigit()] if years else None
+    return await svc.get_facets(
+        query=q.strip() if q and q.strip() else None,
+        districts=district_list,
+        bar_associations=bar_list,
+        years=year_list,
+    )
 
 
 @directory_router.get("", response_model=List[DirectoryRecordPublic])

@@ -259,7 +259,7 @@ export const SearchPage: React.FC = () => {
       {/* Main Content: Checkbox Filter Sidebar + Live Results */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div className="lg:col-span-3">
-          <AdvocateFilterPanel filters={filters} onChange={setFilters} />
+          <AdvocateFilterPanel filters={filters} searchQuery={query} onChange={setFilters} />
         </div>
 
         <div className="lg:col-span-9 space-y-4">

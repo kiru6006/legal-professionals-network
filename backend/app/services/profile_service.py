@@ -313,59 +313,183 @@ class DirectoryService:
         result = await self.db.execute(stmt)
         return result.scalars().all()
 
-    async def get_facets(self, districts: Optional[List[str]] = None) -> dict:
+    async def get_facets(
+        self,
+        query: Optional[str] = None,
+        districts: Optional[List[str]] = None,
+        bar_associations: Optional[List[str]] = None,
+        years: Optional[List[int]] = None,
+    ) -> dict:
         import re
         from collections import Counter
 
-        # Districts with counts
-        dist_stmt = (
-            select(DirectoryRecord.district_name, func.count(DirectoryRecord.id))
-            .where(DirectoryRecord.district_name.is_not(None), DirectoryRecord.district_name != "")
-            .group_by(DirectoryRecord.district_name)
-            .order_by(func.count(DirectoryRecord.id).desc(), DirectoryRecord.district_name.asc())
-        )
-        dist_rows = (await self.db.execute(dist_stmt)).all()
+        def build_conditions(
+            include_q: bool = True,
+            include_districts: bool = True,
+            include_bars: bool = True,
+            include_years: bool = True,
+        ):
+            conds = []
+            if include_q and query:
+                conds.append(
+                    or_(
+                        DirectoryRecord.full_name.ilike(f"%{query}%"),
+                        DirectoryRecord.enrollment_number.ilike(f"%{query}%"),
+                        DirectoryRecord.district_name.ilike(f"%{query}%"),
+                        DirectoryRecord.bar_association_name.ilike(f"%{query}%"),
+                    )
+                )
+            if include_districts and districts:
+                conds.append(
+                    or_(*[DirectoryRecord.district_name.ilike(d.strip()) for d in districts if d.strip()])
+                )
+            if include_bars and bar_associations:
+                conds.append(
+                    or_(*[DirectoryRecord.bar_association_name.ilike(b.strip()) for b in bar_associations if b.strip()])
+                )
+            if include_years and years:
+                conds.append(
+                    or_(*[DirectoryRecord.enrollment_number.like(f"%/{y}") for y in years])
+                )
+            return conds
 
-        # Bar associations (optionally narrowed by selected districts)
-        bar_stmt = (
-            select(DirectoryRecord.bar_association_name, func.count(DirectoryRecord.id))
-            .where(
-                DirectoryRecord.bar_association_name.is_not(None),
-                DirectoryRecord.bar_association_name != "",
+        has_active = bool(query or districts or bar_associations or years)
+
+        # 1. Global totals per district & bar & year
+        total_records = (await self.db.execute(select(func.count(DirectoryRecord.id)))).scalar() or 0
+
+        dist_total_rows = (
+            await self.db.execute(
+                select(DirectoryRecord.district_name, func.count(DirectoryRecord.id))
+                .where(DirectoryRecord.district_name.is_not(None), DirectoryRecord.district_name != "")
+                .group_by(DirectoryRecord.district_name)
+                .order_by(func.count(DirectoryRecord.id).desc(), DirectoryRecord.district_name.asc())
             )
+        ).all()
+
+        bar_total_stmt = select(DirectoryRecord.bar_association_name, func.count(DirectoryRecord.id)).where(
+            DirectoryRecord.bar_association_name.is_not(None),
+            DirectoryRecord.bar_association_name != "",
         )
         if districts:
-            bar_stmt = bar_stmt.where(
-                or_(*[DirectoryRecord.district_name.ilike(d.strip()) for d in districts if d.strip()])
+            bar_total_stmt = bar_total_stmt.where(*build_conditions(include_q=False, include_districts=True, include_bars=False, include_years=False))
+        bar_total_rows = (
+            await self.db.execute(
+                bar_total_stmt.group_by(DirectoryRecord.bar_association_name).order_by(
+                    func.count(DirectoryRecord.id).desc(), DirectoryRecord.bar_association_name.asc()
+                )
             )
-        bar_stmt = (
-            bar_stmt.group_by(DirectoryRecord.bar_association_name)
-            .order_by(func.count(DirectoryRecord.id).desc(), DirectoryRecord.bar_association_name.asc())
-        )
-        bar_rows = (await self.db.execute(bar_stmt)).all()
+        ).all()
 
-        # Enrollment years parsed from enrollment_number suffix (/YYYY)
-        yr_stmt = select(DirectoryRecord.enrollment_number)
+        yr_total_stmt = select(DirectoryRecord.enrollment_number)
         if districts:
-            yr_stmt = yr_stmt.where(
-                or_(*[DirectoryRecord.district_name.ilike(d.strip()) for d in districts if d.strip()])
-            )
-        yr_counter: Counter[int] = Counter()
-        for en in (await self.db.execute(yr_stmt)).scalars():
+            yr_total_stmt = yr_total_stmt.where(*build_conditions(include_q=False, include_districts=True, include_bars=False, include_years=False))
+        yr_total_counter: Counter[int] = Counter()
+        for en in (await self.db.execute(yr_total_stmt)).scalars():
             if not en:
                 continue
             m = re.search(r"/(\d{4})$", en.strip())
             if m:
                 yr = int(m.group(1))
                 if 1950 <= yr <= 2030:
-                    yr_counter[yr] += 1
+                    yr_total_counter[yr] += 1
 
-        years_sorted = sorted(yr_counter.items(), key=lambda x: x[0], reverse=True)
+        if not has_active:
+            years_sorted = sorted(yr_total_counter.items(), key=lambda x: x[0], reverse=True)
+            return {
+                "total_records": total_records,
+                "matched_records": total_records,
+                "has_active_filter": False,
+                "districts": [{"name": name, "count": cnt, "found": cnt, "total": cnt} for name, cnt in dist_total_rows],
+                "bar_associations": [{"name": name, "count": cnt, "found": cnt, "total": cnt} for name, cnt in bar_total_rows],
+                "years": [{"year": yr, "count": cnt, "found": cnt, "total": cnt} for yr, cnt in years_sorted],
+            }
+
+        # 2. Matched total (all filters applied)
+        all_conds = build_conditions(True, True, True, True)
+        matched_stmt = select(func.count(DirectoryRecord.id))
+        if all_conds:
+            matched_stmt = matched_stmt.where(*all_conds)
+        matched_records = (await self.db.execute(matched_stmt)).scalar() or 0
+
+        # District found counts (apply q + bars + years, excluding district self-filter so user can multi-select)
+        dist_conds = build_conditions(include_q=True, include_districts=False, include_bars=True, include_years=True)
+        dist_found_stmt = select(DirectoryRecord.district_name, func.count(DirectoryRecord.id)).where(
+            DirectoryRecord.district_name.is_not(None), DirectoryRecord.district_name != ""
+        )
+        if dist_conds:
+            dist_found_stmt = dist_found_stmt.where(*dist_conds)
+        dist_found_map = dict(
+            (await self.db.execute(dist_found_stmt.group_by(DirectoryRecord.district_name))).all()
+        )
+
+        # Bar found counts (apply q + districts + years, excluding bar self-filter)
+        bar_conds = build_conditions(include_q=True, include_districts=True, include_bars=False, include_years=True)
+        bar_found_stmt = select(DirectoryRecord.bar_association_name, func.count(DirectoryRecord.id)).where(
+            DirectoryRecord.bar_association_name.is_not(None), DirectoryRecord.bar_association_name != ""
+        )
+        if bar_conds:
+            bar_found_stmt = bar_found_stmt.where(*bar_conds)
+        bar_found_map = dict(
+            (await self.db.execute(bar_found_stmt.group_by(DirectoryRecord.bar_association_name))).all()
+        )
+
+        # Year found counts (apply q + districts + bars, excluding year self-filter)
+        yr_conds = build_conditions(include_q=True, include_districts=True, include_bars=True, include_years=False)
+        yr_found_stmt = select(DirectoryRecord.enrollment_number)
+        if yr_conds:
+            yr_found_stmt = yr_found_stmt.where(*yr_conds)
+        yr_found_counter: Counter[int] = Counter()
+        for en in (await self.db.execute(yr_found_stmt)).scalars():
+            if not en:
+                continue
+            m = re.search(r"/(\d{4})$", en.strip())
+            if m:
+                yr = int(m.group(1))
+                if 1950 <= yr <= 2030:
+                    yr_found_counter[yr] += 1
+
+        dist_out = [
+            {
+                "name": name,
+                "count": cnt,
+                "found": dist_found_map.get(name, 0),
+                "total": cnt,
+            }
+            for name, cnt in dist_total_rows
+        ]
+        dist_out.sort(key=lambda x: (-x["found"], -x["total"], x["name"]))
+
+        bar_out = [
+            {
+                "name": name,
+                "count": cnt,
+                "found": bar_found_map.get(name, 0),
+                "total": cnt,
+            }
+            for name, cnt in bar_total_rows
+        ]
+        bar_out.sort(key=lambda x: (-x["found"], -x["total"], x["name"]))
+
+        years_sorted = sorted(yr_total_counter.items(), key=lambda x: x[0], reverse=True)
+        year_out = [
+            {
+                "year": yr,
+                "count": cnt,
+                "found": yr_found_counter.get(yr, 0),
+                "total": cnt,
+            }
+            for yr, cnt in years_sorted
+        ]
+        year_out.sort(key=lambda x: (0 if x["found"] > 0 else 1, -x["year"]))
 
         return {
-            "districts": [{"name": name, "count": cnt} for name, cnt in dist_rows],
-            "bar_associations": [{"name": name, "count": cnt} for name, cnt in bar_rows],
-            "years": [{"year": yr, "count": cnt} for yr, cnt in years_sorted],
+            "total_records": total_records,
+            "matched_records": matched_records,
+            "has_active_filter": True,
+            "districts": dist_out,
+            "bar_associations": bar_out,
+            "years": year_out,
         }
 
     async def get_record(self, record_id: UUID) -> DirectoryRecord:

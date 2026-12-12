@@ -181,6 +181,7 @@ export const DirectoryPage: React.FC = () => {
         <div className="lg:col-span-3">
           <AdvocateFilterPanel
             filters={filters}
+            searchQuery={searchQuery}
             onChange={(next) => {
               setPage(0)
               setFilters(next)

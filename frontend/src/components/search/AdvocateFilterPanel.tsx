@@ -11,25 +11,33 @@ export interface AdvocateFilters {
 interface FacetCount {
   name: string
   count: number
+  found?: number
+  total?: number
 }
 
 interface YearCount {
   year: number
   count: number
+  found?: number
+  total?: number
 }
 
 interface AdvocateFilterPanelProps {
   filters: AdvocateFilters
   onChange: (next: AdvocateFilters) => void
+  searchQuery?: string
 }
 
 export const AdvocateFilterPanel: React.FC<AdvocateFilterPanelProps> = ({
   filters,
   onChange,
+  searchQuery = '',
 }) => {
   const [districts, setDistricts] = useState<FacetCount[]>([])
   const [barAssociations, setBarAssociations] = useState<FacetCount[]>([])
   const [years, setYears] = useState<YearCount[]>([])
+  const [totalRecords, setTotalRecords] = useState<number>(0)
+  const [matchedRecords, setMatchedRecords] = useState<number>(0)
   const [loading, setLoading] = useState(true)
 
   const [districtSearch, setDistrictSearch] = useState('')
@@ -44,34 +52,49 @@ export const AdvocateFilterPanel: React.FC<AdvocateFilterPanelProps> = ({
     years: true,
   })
 
+  const trimmedQuery = searchQuery.trim()
+  const activeCount =
+    filters.districts.length + filters.barAssociations.length + filters.years.length
+  const isFiltered = Boolean(trimmedQuery) || activeCount > 0
+
   useEffect(() => {
     let active = true
-    const fetchFacets = async () => {
+    const timer = setTimeout(async () => {
       try {
         setLoading(true)
         const params: Record<string, string> = {}
+        if (trimmedQuery) {
+          params.q = trimmedQuery
+        }
         if (filters.districts.length > 0) {
           params.districts = filters.districts.join(',')
+        }
+        if (filters.barAssociations.length > 0) {
+          params.bar_associations = filters.barAssociations.join(',')
+        }
+        if (filters.years.length > 0) {
+          params.years = filters.years.join(',')
         }
         const res = await api.get('/directory/facets', { params })
         if (!active) return
         setDistricts(res.data.districts || [])
         setBarAssociations(res.data.bar_associations || [])
         setYears(res.data.years || [])
+        const distList: FacetCount[] = res.data.districts || []
+        const fallbackTotal = distList.reduce((acc, d) => acc + (d.total ?? d.count ?? 0), 0)
+        setTotalRecords(res.data.total_records ?? fallbackTotal)
+        setMatchedRecords(res.data.matched_records ?? fallbackTotal)
       } catch (err) {
         console.error('Failed to load filter facets', err)
       } finally {
         if (active) setLoading(false)
       }
-    }
-    fetchFacets()
+    }, 250)
     return () => {
       active = false
+      clearTimeout(timer)
     }
-  }, [filters.districts.join(',')])
-
-  const activeCount =
-    filters.districts.length + filters.barAssociations.length + filters.years.length
+  }, [trimmedQuery, filters.districts.join(','), filters.barAssociations.join(','), filters.years.join(',')])
 
   const toggleDistrict = (name: string) => {
     const exists = filters.districts.includes(name)
@@ -145,6 +168,25 @@ export const AdvocateFilterPanel: React.FC<AdvocateFilterPanelProps> = ({
         )}
       </div>
 
+      {/* Found / Total live summary strip */}
+      {totalRecords > 0 && (
+        <div className="px-3.5 py-1.5 border-b border-[#DADCE0] bg-[#FCE8EF]/45 flex items-center justify-between text-[11px]">
+          <span className="text-[#5F6368] font-medium">
+            {isFiltered ? 'Matched' : 'Total Indexed'}
+          </span>
+          <span className="font-mono font-bold text-[#202124]">
+            {isFiltered ? (
+              <>
+                <span className="text-[#C70234]">{matchedRecords.toLocaleString()}</span>
+                <span className="text-[#80868B] font-normal"> / {totalRecords.toLocaleString()}</span>
+              </>
+            ) : (
+              totalRecords.toLocaleString()
+            )}
+          </span>
+        </div>
+      )}
+
       {/* Filter Sections */}
       <div className={`${mobileExpanded ? 'block' : 'hidden lg:block'} divide-y divide-[#DADCE0]`}>
         {/* 1. District Checkboxes */}
@@ -154,7 +196,13 @@ export const AdvocateFilterPanel: React.FC<AdvocateFilterPanelProps> = ({
             onClick={() => setOpenSections((s) => ({ ...s, districts: !s.districts }))}
             className="w-full flex items-center justify-between text-xs font-bold text-[#202124]"
           >
-            <span>District ({filters.districts.length || districts.length})</span>
+            <span>
+              District (
+              {isFiltered
+                ? `${districts.filter((d) => (d.found ?? d.count) > 0).length} / ${districts.length}`
+                : districts.length}
+              )
+            </span>
             {openSections.districts ? <ChevronUp className="w-3.5 h-3.5 text-[#5F6368]" /> : <ChevronDown className="w-3.5 h-3.5 text-[#5F6368]" />}
           </button>
 
@@ -176,23 +224,42 @@ export const AdvocateFilterPanel: React.FC<AdvocateFilterPanelProps> = ({
                 ) : filteredDistricts.length === 0 ? (
                   <p className="text-[11px] text-[#80868B] py-1">No matching districts</p>
                 ) : (
-                  filteredDistricts.map((d) => (
-                    <label
-                      key={d.name}
-                      className="flex items-center justify-between gap-2 text-xs text-[#202124] hover:bg-[#F5F7FB] px-1.5 py-1 rounded cursor-pointer"
-                    >
-                      <span className="flex items-center gap-2 min-w-0">
-                        <input
-                          type="checkbox"
-                          checked={filters.districts.includes(d.name)}
-                          onChange={() => toggleDistrict(d.name)}
-                          className="rounded border-[#DADCE0] text-[#C70234] focus:ring-[#C70234] shrink-0"
-                        />
-                        <span className="truncate">{d.name}</span>
-                      </span>
-                      <span className="text-[10px] font-mono text-[#80868B] shrink-0">{d.count}</span>
-                    </label>
-                  ))
+                  filteredDistricts.map((d) => {
+                    const total = d.total ?? d.count
+                    const found = d.found ?? d.count
+                    const checked = filters.districts.includes(d.name)
+                    const muted = isFiltered && found === 0 && !checked
+                    return (
+                      <label
+                        key={d.name}
+                        className={`flex items-center justify-between gap-2 text-xs hover:bg-[#F5F7FB] px-1.5 py-1 rounded cursor-pointer ${
+                          muted ? 'text-[#9AA0A6]' : 'text-[#202124]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2 min-w-0">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleDistrict(d.name)}
+                            className="rounded border-[#DADCE0] text-[#C70234] focus:ring-[#C70234] shrink-0"
+                          />
+                          <span className={`truncate ${isFiltered && found > 0 ? 'font-medium' : ''}`}>{d.name}</span>
+                        </span>
+                        <span className="text-[10px] font-mono shrink-0">
+                          {isFiltered ? (
+                            <>
+                              <span className={found > 0 ? 'text-[#C70234] font-bold' : 'text-[#9AA0A6]'}>
+                                {found.toLocaleString()}
+                              </span>
+                              <span className="text-[#80868B]"> / {total.toLocaleString()}</span>
+                            </>
+                          ) : (
+                            <span className="text-[#80868B]">{total.toLocaleString()}</span>
+                          )}
+                        </span>
+                      </label>
+                    )
+                  })
                 )}
               </div>
             </>
@@ -206,7 +273,13 @@ export const AdvocateFilterPanel: React.FC<AdvocateFilterPanelProps> = ({
             onClick={() => setOpenSections((s) => ({ ...s, bars: !s.bars }))}
             className="w-full flex items-center justify-between text-xs font-bold text-[#202124]"
           >
-            <span>Bar Association ({filters.barAssociations.length || barAssociations.length})</span>
+            <span>
+              Bar Association (
+              {isFiltered
+                ? `${barAssociations.filter((b) => (b.found ?? b.count) > 0).length} / ${barAssociations.length}`
+                : barAssociations.length}
+              )
+            </span>
             {openSections.bars ? <ChevronUp className="w-3.5 h-3.5 text-[#5F6368]" /> : <ChevronDown className="w-3.5 h-3.5 text-[#5F6368]" />}
           </button>
 
@@ -228,23 +301,42 @@ export const AdvocateFilterPanel: React.FC<AdvocateFilterPanelProps> = ({
                 ) : filteredBars.length === 0 ? (
                   <p className="text-[11px] text-[#80868B] py-1">No matching bar associations</p>
                 ) : (
-                  visibleBars.map((b) => (
-                    <label
-                      key={b.name}
-                      className="flex items-center justify-between gap-2 text-xs text-[#202124] hover:bg-[#F5F7FB] px-1.5 py-1 rounded cursor-pointer"
-                    >
-                      <span className="flex items-center gap-2 min-w-0">
-                        <input
-                          type="checkbox"
-                          checked={filters.barAssociations.includes(b.name)}
-                          onChange={() => toggleBar(b.name)}
-                          className="rounded border-[#DADCE0] text-[#C70234] focus:ring-[#C70234] shrink-0"
-                        />
-                        <span className="truncate" title={b.name}>{b.name}</span>
-                      </span>
-                      <span className="text-[10px] font-mono text-[#80868B] shrink-0">{b.count}</span>
-                    </label>
-                  ))
+                  visibleBars.map((b) => {
+                    const total = b.total ?? b.count
+                    const found = b.found ?? b.count
+                    const checked = filters.barAssociations.includes(b.name)
+                    const muted = isFiltered && found === 0 && !checked
+                    return (
+                      <label
+                        key={b.name}
+                        className={`flex items-center justify-between gap-2 text-xs hover:bg-[#F5F7FB] px-1.5 py-1 rounded cursor-pointer ${
+                          muted ? 'text-[#9AA0A6]' : 'text-[#202124]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2 min-w-0">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleBar(b.name)}
+                            className="rounded border-[#DADCE0] text-[#C70234] focus:ring-[#C70234] shrink-0"
+                          />
+                          <span className={`truncate ${isFiltered && found > 0 ? 'font-medium' : ''}`} title={b.name}>{b.name}</span>
+                        </span>
+                        <span className="text-[10px] font-mono shrink-0">
+                          {isFiltered ? (
+                            <>
+                              <span className={found > 0 ? 'text-[#C70234] font-bold' : 'text-[#9AA0A6]'}>
+                                {found.toLocaleString()}
+                              </span>
+                              <span className="text-[#80868B]"> / {total.toLocaleString()}</span>
+                            </>
+                          ) : (
+                            <span className="text-[#80868B]">{total.toLocaleString()}</span>
+                          )}
+                        </span>
+                      </label>
+                    )
+                  })
                 )}
                 {!barSearch.trim() && filteredBars.length > 100 && (
                   <button
@@ -269,7 +361,13 @@ export const AdvocateFilterPanel: React.FC<AdvocateFilterPanelProps> = ({
             onClick={() => setOpenSections((s) => ({ ...s, years: !s.years }))}
             className="w-full flex items-center justify-between text-xs font-bold text-[#202124]"
           >
-            <span>Enrollment Year ({filters.years.length || years.length})</span>
+            <span>
+              Enrollment Year (
+              {isFiltered
+                ? `${years.filter((y) => (y.found ?? y.count) > 0).length} / ${years.length}`
+                : years.length}
+              )
+            </span>
             {openSections.years ? <ChevronUp className="w-3.5 h-3.5 text-[#5F6368]" /> : <ChevronDown className="w-3.5 h-3.5 text-[#5F6368]" />}
           </button>
 
@@ -291,23 +389,42 @@ export const AdvocateFilterPanel: React.FC<AdvocateFilterPanelProps> = ({
                 ) : filteredYears.length === 0 ? (
                   <p className="text-[11px] text-[#80868B] py-1">No matching years</p>
                 ) : (
-                  filteredYears.map((y) => (
-                    <label
-                      key={y.year}
-                      className="flex items-center justify-between gap-2 text-xs text-[#202124] hover:bg-[#F5F7FB] px-1.5 py-1 rounded cursor-pointer"
-                    >
-                      <span className="flex items-center gap-2">
-                        <input
-                          type="checkbox"
-                          checked={filters.years.includes(y.year)}
-                          onChange={() => toggleYear(y.year)}
-                          className="rounded border-[#DADCE0] text-[#C70234] focus:ring-[#C70234] shrink-0"
-                        />
-                        <span className="font-mono">{y.year}</span>
-                      </span>
-                      <span className="text-[10px] font-mono text-[#80868B]">{y.count}</span>
-                    </label>
-                  ))
+                  filteredYears.map((y) => {
+                    const total = y.total ?? y.count
+                    const found = y.found ?? y.count
+                    const checked = filters.years.includes(y.year)
+                    const muted = isFiltered && found === 0 && !checked
+                    return (
+                      <label
+                        key={y.year}
+                        className={`flex items-center justify-between gap-2 text-xs hover:bg-[#F5F7FB] px-1.5 py-1 rounded cursor-pointer ${
+                          muted ? 'text-[#9AA0A6]' : 'text-[#202124]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleYear(y.year)}
+                            className="rounded border-[#DADCE0] text-[#C70234] focus:ring-[#C70234] shrink-0"
+                          />
+                          <span className={`font-mono ${isFiltered && found > 0 ? 'font-bold' : ''}`}>{y.year}</span>
+                        </span>
+                        <span className="text-[10px] font-mono">
+                          {isFiltered ? (
+                            <>
+                              <span className={found > 0 ? 'text-[#C70234] font-bold' : 'text-[#9AA0A6]'}>
+                                {found.toLocaleString()}
+                              </span>
+                              <span className="text-[#80868B]"> / {total.toLocaleString()}</span>
+                            </>
+                          ) : (
+                            <span className="text-[#80868B]">{total.toLocaleString()}</span>
+                          )}
+                        </span>
+                      </label>
+                    )
+                  })
                 )}
               </div>
             </>
