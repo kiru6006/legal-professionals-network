@@ -29,7 +29,12 @@ async def ask_network(
     actor_id = current_user.id if current_user else None
 
     prompt = request.prompt or request.query
-    response = await run_discovery_agent(db, prompt, actor_id=actor_id)
+    response = await run_discovery_agent(
+        db,
+        prompt,
+        actor_id=actor_id,
+        include_unclaimed=bool(request.include_unclaimed),
+    )
 
     # Audit the AI interaction
     await write_audit_log(

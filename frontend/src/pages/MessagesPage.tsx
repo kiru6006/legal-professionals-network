@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Scale } from 'lucide-react'
+import { Scale, ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 
 interface Conversation {
@@ -52,6 +52,7 @@ export const MessagesPage: React.FC = () => {
   ])
 
   const [activeConvId, setActiveConvId] = useState<string>('conv1')
+  const [mobileShowThread, setMobileShowThread] = useState(false)
   const [inputMessage, setInputMessage] = useState('')
   const [threadMessages, setThreadMessages] = useState<
     Record<string, Array<{ sender: 'user' | 'peer'; text: string; time: string }>>
@@ -126,7 +127,7 @@ export const MessagesPage: React.FC = () => {
       {/* Two-column Layout */}
       <div className="bg-white border border-[#DADCE0] border-t-4 border-t-[#C70234] rounded-2xl overflow-hidden shadow-sm grid grid-cols-1 md:grid-cols-12 min-h-[580px]">
         {/* Left Column: Conversations List */}
-        <div className="md:col-span-4 border-r border-[#DADCE0] bg-[#F8F9FA] flex flex-col">
+        <div className={`${mobileShowThread ? 'hidden md:flex' : 'flex'} md:col-span-4 border-r border-[#DADCE0] bg-[#F8F9FA] flex-col`}>
           <div className="p-4 border-b border-[#DADCE0] bg-white">
             <span className="text-[10px] font-bold uppercase tracking-widest text-[#80868B]">
               CONVERSATIONS ({conversations.length})
@@ -139,7 +140,10 @@ export const MessagesPage: React.FC = () => {
               return (
                 <div
                   key={conv.id}
-                  onClick={() => setActiveConvId(conv.id)}
+                  onClick={() => {
+                    setActiveConvId(conv.id)
+                    setMobileShowThread(true)
+                  }}
                   className={`p-4 cursor-pointer transition-all ${isActive
                       ? 'bg-white border-l-4 border-l-[#1A73E8] shadow-xs'
                       : 'hover:bg-[#F1F3F4]'
@@ -168,14 +172,24 @@ export const MessagesPage: React.FC = () => {
         </div>
 
         {/* Right Column: Active Thread */}
-        <div className="md:col-span-8 flex flex-col bg-white">
+        <div className={`${mobileShowThread ? 'flex' : 'hidden md:flex'} md:col-span-8 flex-col bg-white`}>
           {/* Header */}
-          <div className="p-4 border-b border-[#DADCE0] flex items-center justify-between bg-white">
-            <div>
-              <h2 className="text-xs font-bold uppercase tracking-wider text-[#202124]">
-                CONVERSATION WITH {activeConversation.advocate.toUpperCase()}
-              </h2>
-              <span className="text-[11px] text-[#5F6368]">{activeConversation.role}</span>
+          <div className="p-4 border-b border-[#DADCE0] flex items-center justify-between bg-white gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <button
+                type="button"
+                onClick={() => setMobileShowThread(false)}
+                className="md:hidden p-1.5 rounded-lg text-[#5F6368] hover:bg-[#F1F3F4]"
+                aria-label="Back to conversations"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+              <div className="min-w-0">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-[#202124] truncate">
+                  {activeConversation.advocate.toUpperCase()}
+                </h2>
+                <span className="text-[11px] text-[#5F6368] block truncate">{activeConversation.role}</span>
+              </div>
             </div>
             {activeConversation.isServiceRequest && (
               <span className="text-xs font-semibold text-[#188038] bg-[#E6F4EA] px-2.5 py-1 rounded-full border border-[#34A853]/30">

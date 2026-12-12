@@ -18,9 +18,11 @@ import structlog
 
 from app.llm.provider import get_llm_provider
 from app.models.user import (
-    ProfessionalProfile, District, Court, PracticeArea, Service,
+    ProfessionalProfile, DirectoryRecord, District, Court, PracticeArea, Service,
     ProfilePracticeArea, ProfileCourt, ProfileServiceOffered, UserRole,
 )
+import re
+from datetime import datetime
 from app.schemas.ai import (
     ParsedSearchParameters, ProfileMatch, ConfidenceLevel, AskNetworkResponse, IntentType,
 )
@@ -174,10 +176,156 @@ def _calculate_confidence(
     return confidence, reasons, missing
 
 
+def _estimate_experience_from_enrollment(enrollment_number: Optional[str]) -> int:
+    if not enrollment_number:
+        return 0
+    m = re.search(r"/(\d{4})$", enrollment_number.strip())
+    if not m:
+        return 0
+    year = int(m.group(1))
+    current_year = datetime.now().year
+    if 1950 <= year <= current_year:
+        return max(0, current_year - year)
+    return 0
+
+
+async def _search_directory_records(
+    db: AsyncSession,
+    query: str,
+    params: ParsedSearchParameters,
+    exclude_enrollments: set[str],
+    limit: int = 18,
+) -> List[ProfileMatch]:
+    stmt = select(DirectoryRecord)
+    conditions = []
+
+    if params.location:
+        loc = f"%{params.location.strip()}%"
+        conditions.append(
+            or_(
+                DirectoryRecord.district_name.ilike(loc),
+                DirectoryRecord.bar_association_name.ilike(loc),
+            )
+        )
+
+    if params.court:
+        court_kw = params.court.split(",")[0].strip()
+        if court_kw:
+            conditions.append(
+                or_(
+                    DirectoryRecord.bar_association_name.ilike(f"%{court_kw}%"),
+                    DirectoryRecord.district_name.ilike(f"%{court_kw}%"),
+                )
+            )
+
+    # Extract meaningful free-text tokens (names, enrollment numbers, associations)
+    stopwords = {
+        "find", "need", "want", "looking", "for", "lawyer", "advocate", "counsel",
+        "attorney", "senior", "junior", "in", "at", "of", "the", "and", "or", "with",
+        "years", "year", "yrs", "experience", "exp", "court", "law", "legal",
+        "criminal", "civil", "family", "property", "corporate", "tax", "labour",
+        "constitutional", "arbitration", "mediation", "appeal", "appeals", "bail",
+        "local", "appearance", "matter", "case", "client", "my", "a", "an", "to",
+        "from", "near", "around", "best", "good", "specialist", "district", "sessions",
+        "principal", "bench", "tamil", "nadu", "please", "help", "me", "refer",
+    }
+    raw_tokens = re.findall(r"[A-Za-z0-9/]+", query)
+    name_tokens = [
+        t for t in raw_tokens
+        if len(t) >= 3 and t.lower() not in stopwords
+        and (not params.location or t.lower() not in params.location.lower())
+    ]
+
+    if name_tokens and not conditions:
+        token_conds = []
+        for tok in name_tokens[:4]:
+            pat = f"%{tok}%"
+            token_conds.append(
+                or_(
+                    DirectoryRecord.full_name.ilike(pat),
+                    DirectoryRecord.enrollment_number.ilike(pat),
+                    DirectoryRecord.district_name.ilike(pat),
+                    DirectoryRecord.bar_association_name.ilike(pat),
+                )
+            )
+        stmt = stmt.where(and_(*token_conds))
+    elif conditions:
+        stmt = stmt.where(and_(*conditions))
+        if name_tokens:
+            # Prefer matching name/bar-assoc tokens if any exist; fallback to location-only if 0
+            narrow_stmt = stmt.where(
+                or_(
+                    *[
+                        or_(
+                            DirectoryRecord.full_name.ilike(f"%{tok}%"),
+                            DirectoryRecord.bar_association_name.ilike(f"%{tok}%"),
+                            DirectoryRecord.enrollment_number.ilike(f"%{tok}%"),
+                        )
+                        for tok in name_tokens[:3]
+                    ]
+                )
+            )
+            narrow_res = await db.execute(narrow_stmt.limit(limit))
+            narrow_rows = narrow_res.scalars().all()
+            if narrow_rows:
+                rows = narrow_rows
+            else:
+                res = await db.execute(stmt.limit(limit))
+                rows = res.scalars().all()
+        else:
+            res = await db.execute(stmt.limit(limit))
+            rows = res.scalars().all()
+    else:
+        res = await db.execute(stmt.limit(limit))
+        rows = res.scalars().all()
+
+    if "rows" not in locals():
+        res = await db.execute(stmt.limit(limit))
+        rows = res.scalars().all()
+
+    dir_matches: List[ProfileMatch] = []
+    for rec in rows:
+        if rec.enrollment_number in exclude_enrollments:
+            continue
+        est_exp = _estimate_experience_from_enrollment(rec.enrollment_number)
+        if params.min_experience_years and est_exp < params.min_experience_years:
+            continue
+
+        reasons = [f"Enrolled in {rec.source_name or 'Tamil Nadu Bar Council Directory'} ({rec.enrollment_number})"]
+        if rec.district_name:
+            reasons.append(f"Registered in {rec.district_name} district")
+        if rec.bar_association_name:
+            reasons.append(f"Member of {rec.bar_association_name}")
+
+        missing = [
+            "Practice areas not yet claimed on profile",
+            "Current availability not declared",
+        ]
+
+        dir_matches.append(ProfileMatch(
+            profile_id=rec.id,
+            full_name=rec.full_name,
+            enrollment_number=rec.enrollment_number,
+            bar_association=rec.bar_association_name,
+            designation="Advocate (Bar Directory)",
+            district=rec.district_name,
+            primary_court=rec.bar_association_name,
+            years_experience=est_exp,
+            is_verified=False,
+            source_type="directory",
+            avatar_url=None,
+            match_reasons=reasons,
+            confidence=ConfidenceLevel.MEDIUM if params.location else ConfidenceLevel.LOW,
+            missing_information=missing,
+        ))
+    return dir_matches
+
+
 async def run_discovery_agent(
     db: AsyncSession,
     query: str,
     actor_id: Optional[UUID] = None,
+    include_unclaimed: bool = True,
 ) -> AskNetworkResponse:
     """
     Main discovery agent pipeline:
@@ -198,8 +346,21 @@ async def run_discovery_agent(
 
     confidence_score = float(parsed.get("confidence", 0.5))
 
-    # If ambiguous, return clarification request
+    # If ambiguous, still try direct directory match (e.g. advocate name, enrollment no, district)
     if intent == IntentType.AMBIGUOUS or confidence_score < 0.4:
+        fallback_matches = (
+            await _search_directory_records(db, query, ParsedSearchParameters(), set(), limit=20)
+            if include_unclaimed
+            else []
+        )
+        if fallback_matches:
+            return AskNetworkResponse(
+                intent_detected=IntentType.PROFESSIONAL_DISCOVERY,
+                confidence=max(confidence_score, 0.7),
+                parsed_parameters=ParsedSearchParameters(),
+                recommendations=fallback_matches,
+                alternative_suggestions=[],
+            )
         return AskNetworkResponse(
             intent_detected=IntentType.AMBIGUOUS,
             confidence=confidence_score,
@@ -309,11 +470,13 @@ async def run_discovery_agent(
         matches.append(ProfileMatch(
             profile_id=profile.id,
             full_name=profile.full_name,
+            enrollment_number=profile.enrollment_number,
             designation=profile.designation,
             district=profile.district.name if profile.district else None,
             primary_court=primary_court,
             years_experience=profile.years_of_experience,
             is_verified=profile.user.is_verified if profile.user else False,
+            source_type="profile",
             avatar_url=profile.avatar_url,
             match_reasons=reasons,
             confidence=confidence,
@@ -324,11 +487,20 @@ async def run_discovery_agent(
     confidence_order = {ConfidenceLevel.HIGH: 0, ConfidenceLevel.MEDIUM: 1, ConfidenceLevel.LOW: 2}
     matches.sort(key=lambda m: (not m.is_verified, confidence_order[m.confidence]))
 
+    # Step 4: Merge synced Bar Council directory records if requested or few claimed matches
+    if include_unclaimed or len(matches) < 10:
+        seen_enrollments = {m.enrollment_number for m in matches if m.enrollment_number}
+        remaining_slots = max(12, 20 - len(matches))
+        dir_matches = await _search_directory_records(
+            db, query, params, seen_enrollments, limit=remaining_slots
+        )
+        matches.extend(dir_matches)
+
     return AskNetworkResponse(
         intent_detected=intent,
         confidence=confidence_score,
         parsed_parameters=params,
-        recommendations=matches[:10],
+        recommendations=matches[:20],
         alternative_suggestions=_build_suggestions(params, len(matches)),
     )
 

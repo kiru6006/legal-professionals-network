@@ -13,6 +13,7 @@ Run with:  python -m app.scripts.seed_directory
 
 import asyncio
 import csv
+import json
 import os
 from pathlib import Path
 from typing import Optional
@@ -176,51 +177,103 @@ async def seed_services(db: AsyncSession) -> None:
     print(f"✓ Seeded {len(SERVICES)} services")
 
 
-async def seed_directory_records(db: AsyncSession, csv_path: Optional[str] = None) -> None:
-    from sqlalchemy import select
-    records = SAMPLE_ADVOCATES
+async def seed_directory_records(db: AsyncSession, data_path: Optional[str] = None) -> None:
+    records = []
 
-    if csv_path and Path(csv_path).exists():
-        print(f"Loading directory records from CSV: {csv_path}")
-        with open(csv_path, newline="", encoding="utf-8") as f:
-            reader = csv.DictReader(f)
-            records = [
-                (
-                    row.get("enrollment_number", "").strip(),
-                    row.get("full_name", "").strip(),
-                    row.get("gender", "").strip(),
-                    row.get("bar_association", "").strip(),
-                    row.get("district", "").strip(),
-                )
-                for row in reader
-                if row.get("enrollment_number") and row.get("full_name")
-            ]
+    resolved_path: Optional[Path] = None
+    if data_path and Path(data_path).exists():
+        resolved_path = Path(data_path)
+    else:
+        default_json = Path(__file__).resolve().parents[3] / "docs" / "tn_advocates.json"
+        if default_json.exists():
+            resolved_path = default_json
 
-    inserted = 0
-    for enrollment, name, gender, bar_assoc, district in records:
-        if not enrollment or not name:
-            continue
-        result = await db.execute(
-            select(DirectoryRecord).where(DirectoryRecord.enrollment_number == enrollment)
-        )
-        if not result.scalar_one_or_none():
-            db.add(DirectoryRecord(
-                enrollment_number=enrollment,
-                full_name=name,
-                gender=gender or None,
-                bar_association_name=bar_assoc or None,
-                district_name=district,
-                record_status=RecordStatus.UNCLAIMED,
-                source_provenance={"source": "Tamil Nadu Advocate Directory", "import_version": "1.0"},
+    if resolved_path and resolved_path.suffix.lower() == ".json":
+        print(f"Loading directory records from JSON: {resolved_path}")
+        with open(resolved_path, encoding="utf-8") as f:
+            raw_items = json.load(f)
+        for row in raw_items:
+            enrollment = (row.get("enrollment_number") or "").strip()
+            name = (row.get("full_name") or "").strip()
+            if not enrollment or not name:
+                continue
+            records.append((
+                enrollment,
+                name,
+                (row.get("gender") or "").strip(),
+                (row.get("bar_association_name") or row.get("bar_association") or "").strip(),
+                (row.get("district_name") or row.get("district") or "").strip(),
+                (row.get("source_name") or "Tamil Nadu Advocate Directory 2024").strip(),
             ))
-            inserted += 1
+    elif resolved_path and resolved_path.suffix.lower() == ".csv":
+        print(f"Loading directory records from CSV: {resolved_path}")
+        with open(resolved_path, newline="", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                enrollment = (row.get("enrollment_number") or "").strip()
+                name = (row.get("full_name") or "").strip()
+                if not enrollment or not name:
+                    continue
+                records.append((
+                    enrollment,
+                    name,
+                    (row.get("gender") or "").strip(),
+                    (row.get("bar_association_name") or row.get("bar_association") or "").strip(),
+                    (row.get("district_name") or row.get("district") or "").strip(),
+                    (row.get("source_name") or "Tamil Nadu Advocate Directory 2024").strip(),
+                ))
+    else:
+        records = [
+            (e, n, g, b, d, "Tamil Nadu Advocate Directory 2024")
+            for e, n, g, b, d in SAMPLE_ADVOCATES
+        ]
 
-        if inserted % 1000 == 0 and inserted > 0:
+    # Pre-load existing enrollment numbers for fast bulk deduplication
+    existing_res = await db.execute(select(DirectoryRecord.enrollment_number))
+    existing_enrollments = set(existing_res.scalars().all())
+
+    # Auto-add any new district names from imported data
+    existing_dist_res = await db.execute(select(District.name))
+    existing_districts = {d.lower() for d in existing_dist_res.scalars().all()}
+    new_districts = []
+    for _, _, _, _, district, _ in records:
+        if district and district.lower() not in existing_districts:
+            existing_districts.add(district.lower())
+            new_districts.append(District(name=district, state="Tamil Nadu", is_active=True))
+    if new_districts:
+        db.add_all(new_districts)
+        await db.flush()
+        print(f"✓ Auto-added {len(new_districts)} additional districts from dataset")
+
+    batch: list[DirectoryRecord] = []
+    inserted = 0
+    for enrollment, name, gender, bar_assoc, district, source_name in records:
+        if enrollment in existing_enrollments:
+            continue
+        existing_enrollments.add(enrollment)
+        batch.append(DirectoryRecord(
+            enrollment_number=enrollment,
+            full_name=name,
+            gender=gender or None,
+            bar_association_name=bar_assoc or None,
+            district_name=district or "Tamil Nadu",
+            source_name=source_name,
+            record_status=RecordStatus.UNCLAIMED,
+            source_provenance={"source": source_name, "import_version": "1.0"},
+        ))
+        inserted += 1
+
+        if len(batch) >= 2000:
+            db.add_all(batch)
             await db.flush()
-            print(f"  → {inserted} records inserted so far...")
+            batch.clear()
+            print(f"  → {inserted} records inserted so far...", flush=True)
 
-    await db.flush()
-    print(f"✓ Seeded {inserted} directory records (status: UNCLAIMED)")
+    if batch:
+        db.add_all(batch)
+        await db.flush()
+
+    print(f"✓ Seeded {inserted} directory records (total in DB: {len(existing_enrollments)})")
 
 
 async def seed_sample_published_profiles(db: AsyncSession, district_map: dict):

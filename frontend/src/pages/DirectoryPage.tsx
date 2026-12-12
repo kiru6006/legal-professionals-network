@@ -1,25 +1,39 @@
 import React, { useEffect, useState } from 'react'
-import { MapPin, CheckCircle, Award } from 'lucide-react'
+import { MapPin, CheckCircle, Award, Search, ChevronLeft, ChevronRight } from 'lucide-react'
 import { DirectoryRecord } from '@/types'
 import { api } from '@/lib/api'
 import { Button } from '@/components/ui/Button'
 import { CardHighlightedTable, ColumnDef } from '@/components/tables/CardHighlightedTable'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 
+const PAGE_SIZE = 30
+
 export const DirectoryPage: React.FC = () => {
   const [records, setRecords] = useState<DirectoryRecord[]>([])
   const [loading, setLoading] = useState(true)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [districtFilter, setDistrictFilter] = useState('')
+  const [page, setPage] = useState(0)
   const [selectedRecord, setSelectedRecord] = useState<DirectoryRecord | null>(null)
   const [claimSuccess, setClaimSuccess] = useState(false)
 
   useEffect(() => {
-    fetchDirectory()
-  }, [])
+    const timer = setTimeout(() => {
+      fetchDirectory(searchQuery, districtFilter, page)
+    }, 250)
+    return () => clearTimeout(timer)
+  }, [searchQuery, districtFilter, page])
 
-  const fetchDirectory = async () => {
+  const fetchDirectory = async (q = '', district = '', pageNum = 0) => {
     try {
       setLoading(true)
-      const res = await api.get('/directory', { params: { limit: 50 } })
+      const params: Record<string, string | number> = {
+        limit: PAGE_SIZE,
+        offset: pageNum * PAGE_SIZE,
+      }
+      if (q.trim()) params.q = q.trim()
+      if (district.trim()) params.district = district.trim()
+      const res = await api.get('/directory', { params })
       setRecords(res.data)
     } catch (err) {
       console.error('Error fetching directory records', err)
@@ -69,7 +83,7 @@ export const DirectoryPage: React.FC = () => {
                 </span>
               )}
             </div>
-            <div className="text-[11px] text-[#5F6368]">Madras High Court Bar</div>
+            <div className="text-[11px] text-[#5F6368]">{row.bar_association_name || 'Tamil Nadu Bar Council'}</div>
           </div>
         </div>
       ),
@@ -92,7 +106,7 @@ export const DirectoryPage: React.FC = () => {
         <div>
           <div className="flex items-center text-xs text-[#202124] font-medium">
             <MapPin className="w-3.5 h-3.5 mr-1 text-[#C70234]" />
-            {row.district || 'Tamil Nadu'}
+            {row.district_name || row.district || 'Tamil Nadu'}
           </div>
           {row.bar_association_name && (
             <div className="text-[11px] text-[#80868B] mt-0.5">{row.bar_association_name}</div>
@@ -137,33 +151,159 @@ export const DirectoryPage: React.FC = () => {
         </p>
       </div>
 
-      {/* CardHighlightedTable */}
-      <CardHighlightedTable
-        title="Bar Council Enrollment Registry"
-        subtitle="Individual card-highlighted records with verified credentials and claim actions"
-        columns={columns}
-        data={records}
-        headerTheme="crimson"
-        getRowIndicatorColor={(row) => (row.is_claimed ? 'green' : 'blue')}
-        isLoading={loading}
-        searchPlaceholder="Filter by advocate name, enrollment no, district..."
-        rowActions={(row) => (
-          row.is_claimed ? (
-            <Button variant="secondary" size="sm" className="h-7 text-xs">
-              View Profile
-            </Button>
-          ) : (
-            <Button
-              size="sm"
-              variant="brand"
-              onClick={() => handleClaim(row)}
-              className="h-7 text-xs font-semibold"
+      {/* Server-side Search Bar across 80,600+ synced advocates */}
+      <div className="bg-white rounded-xl border border-[#DADCE0] p-3.5 sm:p-4 shadow-xs flex flex-col sm:flex-row gap-2.5">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 text-[#80868B] absolute left-3 top-3" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => {
+              setPage(0)
+              setSearchQuery(e.target.value)
+            }}
+            placeholder="Search 80,600+ advocates by name, enrollment no, or bar association..."
+            className="w-full pl-9 pr-3 py-2.5 text-xs sm:text-sm border border-[#DADCE0] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1A73E8] text-[#202124]"
+          />
+        </div>
+        <input
+          type="text"
+          value={districtFilter}
+          onChange={(e) => {
+            setPage(0)
+            setDistrictFilter(e.target.value)
+          }}
+          placeholder="District (e.g. Salem, Chennai)"
+          className="sm:w-56 px-3 py-2.5 text-xs sm:text-sm border border-[#DADCE0] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1A73E8] text-[#202124]"
+        />
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden md:block">
+        <CardHighlightedTable
+          title="Bar Council Enrollment Registry"
+          subtitle="Live synced Tamil Nadu Bar Council records with verified credentials and claim actions"
+          columns={columns}
+          data={records}
+          headerTheme="crimson"
+          getRowIndicatorColor={(row) => (row.is_claimed ? 'green' : 'blue')}
+          isLoading={loading}
+          searchPlaceholder="Filter current page..."
+          rowActions={(row) => (
+            row.is_claimed ? (
+              <Button variant="secondary" size="sm" className="h-7 text-xs">
+                View Profile
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                variant="brand"
+                onClick={() => handleClaim(row)}
+                className="h-7 text-xs font-semibold"
+              >
+                Claim Profile
+              </Button>
+            )
+          )}
+        />
+      </div>
+
+      {/* Mobile App Card List */}
+      <div className="md:hidden space-y-3">
+        {loading ? (
+          <div className="bg-white rounded-xl border border-[#DADCE0] p-6 text-center text-xs text-[#5F6368]">
+            Loading Bar Council records...
+          </div>
+        ) : records.length === 0 ? (
+          <div className="bg-white rounded-xl border border-[#DADCE0] p-6 text-center text-xs text-[#5F6368]">
+            No advocates found matching your search.
+          </div>
+        ) : (
+          records.map((row) => (
+            <div
+              key={row.id}
+              className="bg-white rounded-xl border border-[#DADCE0] p-4 shadow-xs space-y-3"
             >
-              Claim Profile
-            </Button>
-          )
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-9 h-9 rounded-lg bg-[#E8F0FE] text-[#1A73E8] font-bold flex items-center justify-center text-xs border border-[#1A73E8]/20 shrink-0">
+                    {row.full_name.replace('Adv. ', '').charAt(0)}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-semibold text-[#202124] text-sm truncate">
+                      {row.full_name}
+                    </div>
+                    <span className="font-mono text-[11px] font-semibold text-[#5F6368] bg-[#F1F3F4] px-1.5 py-0.5 rounded">
+                      {row.enrollment_number}
+                    </span>
+                  </div>
+                </div>
+                {row.is_claimed ? (
+                  <StatusBadge color="green" dot>Verified</StatusBadge>
+                ) : (
+                  <StatusBadge color="blue" dot>Directory</StatusBadge>
+                )}
+              </div>
+
+              <div className="text-xs text-[#5F6368] space-y-1">
+                <div className="flex items-center text-[#202124] font-medium">
+                  <MapPin className="w-3.5 h-3.5 mr-1 text-[#C70234] shrink-0" />
+                  {row.district_name || row.district || 'Tamil Nadu'}
+                </div>
+                {row.bar_association_name && (
+                  <div className="text-[11px] text-[#80868B] pl-4">{row.bar_association_name}</div>
+                )}
+              </div>
+
+              <div className="pt-2 border-t border-[#F1F3F4]">
+                {row.is_claimed ? (
+                  <Button variant="secondary" size="sm" className="w-full h-9 text-xs">
+                    View Profile
+                  </Button>
+                ) : (
+                  <Button
+                    size="sm"
+                    variant="brand"
+                    onClick={() => handleClaim(row)}
+                    className="w-full h-9 text-xs font-semibold"
+                  >
+                    Claim Profile
+                  </Button>
+                )}
+              </div>
+            </div>
+          ))
         )}
-      />
+      </div>
+
+      {/* Pagination Bar */}
+      <div className="flex items-center justify-between bg-white rounded-xl border border-[#DADCE0] px-4 py-3 text-xs">
+        <span className="text-[#5F6368]">
+          Showing {records.length > 0 ? page * PAGE_SIZE + 1 : 0}–{page * PAGE_SIZE + records.length}
+        </span>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={page === 0 || loading}
+            onClick={() => setPage((p) => Math.max(0, p - 1))}
+            className="h-8 text-xs"
+          >
+            <ChevronLeft className="w-3.5 h-3.5 mr-1" />
+            Prev
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={records.length < PAGE_SIZE || loading}
+            onClick={() => setPage((p) => p + 1)}
+            className="h-8 text-xs"
+          >
+            Next
+            <ChevronRight className="w-3.5 h-3.5 ml-1" />
+          </Button>
+        </div>
+      </div>
 
       {/* Claim Modal */}
       {selectedRecord && (

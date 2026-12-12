@@ -32,10 +32,12 @@ export interface DirectoryRecord {
   year_of_enrollment?: number
   bar_association_name?: string
   district?: string
-  state: string
-  status: string
+  district_name?: string
+  state?: string
+  status?: string
+  record_status?: string
   is_claimed: boolean
-  is_verified: boolean
+  is_verified?: boolean
 }
 
 export interface ProfessionalProfile {

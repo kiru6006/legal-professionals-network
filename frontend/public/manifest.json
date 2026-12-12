@@ -1,0 +1,20 @@
+{
+  "name": "Legal Professionals Network",
+  "short_name": "LegalNet",
+  "description": "AI-Native Legal Professional Network for Advocates in Tamil Nadu and India",
+  "start_url": "/discover",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAFAFA",
+  "theme_color": "#0D47A1",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%230D47A1'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-size='104' fill='%23ffffff'>⚖</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

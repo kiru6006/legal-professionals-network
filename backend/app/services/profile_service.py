@@ -100,7 +100,48 @@ class ProfileService:
         profile_id: UUID,
         requesting_user: Optional[User] = None,
     ) -> ProfilePublic:
-        profile = await _get_profile_with_relations(self.db, profile_id)
+        try:
+            profile = await _get_profile_with_relations(self.db, profile_id)
+        except HTTPException:
+            # Fallback: check synced Bar Council directory_records
+            dir_res = await self.db.execute(
+                select(DirectoryRecord).where(DirectoryRecord.id == profile_id)
+            )
+            rec = dir_res.scalar_one_or_none()
+            if not rec:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Profile not found")
+
+            import re
+            from datetime import datetime
+            m = re.search(r"/(\d{4})$", (rec.enrollment_number or "").strip())
+            est_exp = max(0, datetime.now().year - int(m.group(1))) if m and 1950 <= int(m.group(1)) <= datetime.now().year else 0
+
+            from app.schemas.profile import DistrictOut
+            return ProfilePublic(
+                id=rec.id,
+                full_name=rec.full_name,
+                designation="Advocate (Bar Directory)",
+                enrollment_number=rec.enrollment_number,
+                is_verified=False,
+                years_of_experience=est_exp,
+                district=DistrictOut(id=rec.id, name=rec.district_name or "Tamil Nadu", state="Tamil Nadu"),
+                headline=rec.bar_association_name or f"Advocate, {rec.district_name}",
+                bio=f"Enrolled member of {rec.bar_association_name or 'Tamil Nadu Bar Council'} ({rec.enrollment_number}) registered in {rec.district_name}, Tamil Nadu. Source: {rec.source_name}.",
+                avatar_url=None,
+                languages=["Tamil", "English"],
+                practice_areas=[],
+                courts=[],
+                services=[],
+                contact_info=ContactInfo(
+                    phone=None,
+                    email=None,
+                    is_masked=True,
+                    unmask_instructions="Unclaimed Bar Directory record. Send a connection or service request to reach this advocate.",
+                ),
+                ai_profile_insights={},
+                is_profile_published=True,
+                created_at=rec.created_at,
+            )
 
         if not profile.is_profile_published and (
             requesting_user is None or str(requesting_user.id) != str(profile.user_id)
@@ -239,6 +280,8 @@ class DirectoryService:
                 or_(
                     DirectoryRecord.full_name.ilike(f"%{query}%"),
                     DirectoryRecord.enrollment_number.ilike(f"%{query}%"),
+                    DirectoryRecord.district_name.ilike(f"%{query}%"),
+                    DirectoryRecord.bar_association_name.ilike(f"%{query}%"),
                 )
             )
         if district:

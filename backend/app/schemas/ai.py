@@ -44,11 +44,14 @@ class MatchReason(BaseModel):
 class ProfileMatch(BaseModel):
     profile_id: UUID
     full_name: str
+    enrollment_number: Optional[str] = None
+    bar_association: Optional[str] = None
     designation: str
     district: Optional[str] = None
     primary_court: Optional[str] = None
     years_experience: int
     is_verified: bool
+    source_type: str = "profile"
     avatar_url: Optional[str] = None
     match_reasons: List[str]
     confidence: ConfidenceLevel

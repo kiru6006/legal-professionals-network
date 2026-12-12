@@ -65,7 +65,7 @@ export const mockService = {
         full_name: dirRecord.full_name,
         designation: dirRecord.year_of_enrollment && dirRecord.year_of_enrollment < 2012 ? 'Senior Advocate' : 'Advocate',
         enrollment_number: dirRecord.enrollment_number,
-        is_verified: dirRecord.is_verified,
+        is_verified: Boolean(dirRecord.is_verified),
         years_of_experience: dirRecord.year_of_enrollment ? Math.max(1, 2026 - dirRecord.year_of_enrollment) : 10,
         headline: `Legal Counsel & Advocate at ${dirRecord.district || 'Tamil Nadu'} Bar`,
         bio: `Enrolled in ${dirRecord.year_of_enrollment || 2015} with the ${dirRecord.bar_association_name}. Actively handling trial, appellate, and advisory matters in ${dirRecord.district || 'Tamil Nadu'} with verified bar credentials.`,
