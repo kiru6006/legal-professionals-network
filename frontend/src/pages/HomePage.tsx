@@ -1,21 +1,25 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  ShieldCheck,
-  MapPin,
-  Briefcase,
-  ChevronRight,
+  Search,
   Sparkles,
-  Search
+  Scale,
+  Users,
+  Briefcase,
+  MessageSquare,
+  Activity,
+  User,
+  FileText,
+  BookOpen,
+  ChevronRight,
+  Building2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
-import { AdvocateProfileModal, AdvocatePopupInput } from '@/components/profile/AdvocateProfileModal'
-import { cleanAdvocateName } from '@/lib/utils'
+import legalTaxonomy from '@/data/legalTaxonomy.json'
 
 export const HomePage: React.FC = () => {
   const navigate = useNavigate()
   const [naturalQuery, setNaturalQuery] = useState('')
-  const [viewingProfile, setViewingProfile] = useState<AdvocatePopupInput | null>(null)
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -23,314 +27,291 @@ export const HomePage: React.FC = () => {
     navigate(`/search?q=${encodeURIComponent(naturalQuery.trim())}`)
   }
 
-  const recommendations = [
+  const quickQueries = [
+    'Criminal lawyer in Salem',
+    'Madras High Court',
+    'POCSO Sessions Court',
+    'Family law Coimbatore',
+    'NCLT Corporate Chennai',
+  ]
+
+  const stats = [
+    { label: 'Bar Council Advocates', value: '80,623', to: '/directory' },
+    { label: 'Tamil Nadu Districts', value: '55', to: '/directory' },
+    { label: 'Bar Associations', value: '2,048', to: '/directory' },
+    { label: 'Practice Areas', value: String(legalTaxonomy.practice_areas.length), to: '/network' },
     {
-      name: 'Ramesh Kumar',
-      role: 'Senior Advocate',
-      practice: 'Corporate Law • Arbitration',
-      location: 'Chennai, Tamil Nadu',
-      experience: '16 years experience',
-      courts: 'Madras High Court, NCLT',
-      why: 'Shared connections (3 mutual referrals) and verified High Court bar record',
-      verified: true,
-      initial: 'R',
-    },
-    {
-      name: 'Priya Sharma',
-      role: 'Advocate',
-      practice: 'Family Law • Property Litigation',
-      location: 'Bangalore / Coimbatore',
-      experience: '11 years experience',
-      courts: 'High Court, District Courts',
-      why: 'Court jurisdiction overlap and active counsel availability',
-      verified: true,
-      initial: 'P',
+      label: 'Courts & Forums',
+      value: String(legalTaxonomy.courts_and_forums.reduce((a, c) => a + c.forums.length, 0)),
+      to: '/services',
     },
   ]
 
+  const platformCategories = [
+    {
+      title: 'Discovery & Registry',
+      badge: 'FIND',
+      accent: 'text-[#C70234] bg-[#FCE8EF]',
+      items: [
+        {
+          label: 'Live Advocate Search',
+          desc: 'Natural-language search with District, Bar & Year filters',
+          path: '/search',
+          icon: Search,
+        },
+        {
+          label: 'Tamil Nadu Bar Directory',
+          desc: 'Official Bar rolls · 1,000/page, claim & verify',
+          path: '/directory',
+          icon: Scale,
+        },
+        {
+          label: 'My Network & Circles',
+          desc: 'Colleagues, pending invites & practice circles',
+          path: '/network',
+          icon: Users,
+        },
+      ],
+    },
+    {
+      title: 'Services & Counsel',
+      badge: 'ENGAGE',
+      accent: 'text-[#1A73E8] bg-[#E8F0FE]',
+      items: [
+        {
+          label: 'Legal Services Hub',
+          desc: 'Court appearance, opinion, drafting, RERA & Pro Bono',
+          path: '/services',
+          icon: Briefcase,
+        },
+        {
+          label: '1-on-1 Peer Messaging',
+          desc: 'Direct consultation threads & referral briefings',
+          path: '/messages',
+          icon: MessageSquare,
+        },
+        {
+          label: 'AI Profile Setup',
+          desc: 'Extract practice areas & courts from bio or CV',
+          path: '/profile/ai-assist',
+          icon: FileText,
+        },
+      ],
+    },
+    {
+      title: 'Community & Governance',
+      badge: 'TRUST',
+      accent: 'text-[#188038] bg-[#E6F4EA]',
+      items: [
+        {
+          label: 'Practice Discussions',
+          desc: 'Peer case-law forums & on-demand AI summaries',
+          path: '/community',
+          icon: BookOpen,
+        },
+        {
+          label: 'AI Activity & Audit Log',
+          desc: 'Live search audit trail, data sources & controls',
+          path: '/activity',
+          icon: Activity,
+        },
+        {
+          label: 'My Profile & Privacy',
+          desc: 'Bar enrollment, contact masking & AI preferences',
+          path: '/profile',
+          icon: User,
+        },
+      ],
+    },
+  ]
+
+  const keyForums = [
+    'High Court (Principal Seat / Bench)',
+    'District & Sessions Court',
+    'Special Court (POCSO)',
+    'Special Court (NDPS)',
+    'Family Court',
+    'Commercial Court',
+    'National Company Law Tribunal (NCLT)',
+    'Debt Recovery Tribunal (DRT)',
+    'Real Estate Regulatory Authority (RERA)',
+    'Income Tax Appellate Tribunal (ITAT)',
+    'National Green Tribunal (NGT)',
+    'Labour Court & Industrial Tribunal',
+  ]
+
   return (
-    <div className="space-y-8 max-w-5xl mx-auto">
-      {/* Editorial Header & Greeting */}
-      <div className="border-b border-[#DADCE0] pb-6">
-        <div className="flex items-center gap-2 mb-1.5">
-          <span className="text-[11px] font-mono font-bold tracking-widest uppercase text-[#C70234] bg-[#FCE8EF] px-2 py-0.5 rounded border border-[#C70234]/20">
-            01 · HOW IT'S BUILT
-          </span>
-          <span className="text-[11px] font-bold tracking-widest uppercase text-[#80868B]">
-            PROFESSIONAL NETWORK OVERVIEW
-          </span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-editorial text-[#202124] tracking-tight font-normal">
-          Welcome back, <span className="italic font-serif text-[#C70234]">Kirubakaran</span>
-        </h1>
-        <p className="text-xs text-[#5F6368] mt-1 font-medium">
-          Senior Advocate • Tamil Nadu Bar Council (TN/2015/12345) • Madras High Court
-        </p>
-      </div>
-
-      {/* Hero Section: Editorial Search & AI Discovery with Top Crimson Accent */}
-      <section className="bg-white rounded-2xl border border-[#DADCE0] border-t-4 border-t-[#C70234] p-6 sm:p-8 space-y-6 shadow-sm relative overflow-hidden">
-        <div className="flex items-center space-x-2">
-          <span className="text-[11px] font-bold uppercase tracking-widest text-[#A142F4] bg-[#F3E8FD] px-2.5 py-1 rounded-full border border-[#A142F4]/20 flex items-center">
-            <Sparkles className="w-3.5 h-3.5 mr-1.5 text-[#A142F4]" />
-            AI Professional Discovery
-          </span>
-        </div>
-
-        <div>
-          <h2 className="text-2xl sm:text-3xl font-editorial text-[#202124] font-normal tracking-tight">
-            What do you need <span className="italic font-serif text-[#C70234]">help with today?</span>
-          </h2>
-          <p className="text-xs text-[#5F6368] mt-1">
-            Describe your requirement naturally: &ldquo;Find a criminal lawyer in Salem for my client&rdquo; or &ldquo;Need arbitration counsel in Chennai&rdquo;
-          </p>
-        </div>
-
-        <form onSubmit={handleSearchSubmit} className="space-y-3">
-          <div className="relative">
-            <input
-              type="text"
-              value={naturalQuery}
-              onChange={(e) => setNaturalQuery(e.target.value)}
-              placeholder="Describe your legal requirement in plain English..."
-              className="w-full pl-4 pr-32 py-3.5 bg-white border border-[#DADCE0] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#1A73E8] focus:border-[#1A73E8] text-[#202124] placeholder-[#80868B] shadow-xs"
-            />
-            <Button
-              type="submit"
-              variant="primary"
-              className="absolute right-2 top-2 h-9 px-5 text-xs font-semibold"
-            >
-              <Search className="w-3.5 h-3.5 mr-1.5" />
-              SEARCH
-            </Button>
+    <div className="space-y-4 max-w-7xl mx-auto">
+      {/* 1. COMPACT COMMAND CENTER HERO */}
+      <section className="bg-white rounded-2xl border border-[#DADCE0] border-t-4 border-t-[#C70234] p-4 sm:p-5 shadow-xs space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h1 className="text-lg sm:text-xl font-bold text-[#202124] tracking-tight">
+              Welcome, Kirubakaran
+            </h1>
+            <p className="text-[11px] text-[#5F6368]">
+              Senior Advocate · Tamil Nadu Bar Council (<span className="font-mono">TN/2015/12345</span>)
+            </p>
           </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <Link to="/directory">
+              <Button variant="secondary" size="sm" className="h-8 text-xs">
+                <Scale className="w-3.5 h-3.5 mr-1 text-[#C70234]" />
+                Bar Directory
+              </Button>
+            </Link>
+            <Link to="/services">
+              <Button variant="brand" size="sm" className="h-8 text-xs">
+                <Briefcase className="w-3.5 h-3.5 mr-1" />
+                Request Service
+              </Button>
+            </Link>
+          </div>
+        </div>
+
+        <form onSubmit={handleSearchSubmit} className="relative">
+          <Search className="w-4 h-4 text-[#80868B] absolute left-3.5 top-3" />
+          <input
+            type="text"
+            value={naturalQuery}
+            onChange={(e) => setNaturalQuery(e.target.value)}
+            placeholder="Describe what you need or search 80,623 advocates by name, district, court, or roll no..."
+            className="w-full pl-10 pr-28 py-2.5 text-xs sm:text-sm bg-[#F8F9FA] focus:bg-white border border-[#DADCE0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1A73E8] text-[#202124] placeholder-[#80868B]"
+          />
+          <Button
+            type="submit"
+            variant="primary"
+            className="absolute right-1.5 top-1.5 h-8 px-4 text-xs font-semibold"
+          >
+            <Sparkles className="w-3.5 h-3.5 mr-1" />
+            Search
+          </Button>
         </form>
 
-        {/* Quick Actions with Soft Colored Pills */}
-        <div className="pt-3 border-t border-[#DADCE0]">
-          <span className="text-[11px] font-bold tracking-wider uppercase text-[#80868B] block mb-2.5">
-            Suggested Quick Workflows
-          </span>
-          <div className="flex flex-wrap gap-2">
-            {[
-              { label: 'Find Professional', query: 'Find an advocate with appellate experience in High Court', color: 'bg-[#E8F0FE] text-[#1A73E8] hover:bg-[#D2E3FC] border-[#1A73E8]/20' },
-              { label: 'Find Service', query: 'Need a local counsel for court appearance', color: 'bg-[#FCE8EF] text-[#C70234] hover:bg-[#FAD2DF] border-[#C70234]/20' },
-              { label: 'Ask Network', query: 'Experience with electronic evidence suppression in criminal trials', color: 'bg-[#F3E8FD] text-[#A142F4] hover:bg-[#E8D0F8] border-[#A142F4]/20' },
-              { label: 'Find Referral', query: 'Need to refer a civil property dispute in Madurai', color: 'bg-[#E6F4EA] text-[#188038] hover:bg-[#CEEAD6] border-[#34A853]/20' },
-              { label: 'Explore Courts', query: 'Advocates practicing before Principal Sessions Court', color: 'bg-[#FEF7E0] text-[#B06000] hover:bg-[#FEEFC3] border-[#FBBC05]/30' },
-            ].map((action, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => {
-                  setNaturalQuery(action.query)
-                  navigate(`/search?q=${encodeURIComponent(action.query)}`)
-                }}
-                className={`text-xs font-semibold border px-3 py-1.5 rounded-lg transition-all ${action.color}`}
-              >
-                {action.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* RECOMMENDED FOR YOU */}
-      <section className="bg-white rounded-2xl border border-[#DADCE0] p-6 space-y-5 shadow-sm">
-        <div>
-          <div className="flex items-center gap-2 mb-0.5">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#C70234] bg-[#FCE8EF] px-1.5 py-0.5 rounded">
-              02 · GROUNDED
-            </span>
-            <span className="text-[11px] font-bold uppercase tracking-widest text-[#80868B]">
-              SUGGESTIONS FOR YOU
-            </span>
-          </div>
-          <h2 className="text-xl font-editorial text-[#202124] font-normal tracking-tight">
-            Recommended <span className="italic font-serif text-[#C70234]">Counsel</span>
-          </h2>
-          <p className="text-xs text-[#5F6368] mt-0.5">
-            Based on your network graph, practice area overlap, and verified Bar records:
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {recommendations.map((rec, idx) => (
-            <div
-              key={idx}
-              className="border border-[#DADCE0] border-l-4 border-l-[#1A73E8] rounded-xl p-5 bg-white flex flex-col justify-between space-y-4 hover:shadow-md hover:border-l-[#C70234] transition-all"
+        <div className="flex items-center flex-wrap gap-1.5 text-[11px]">
+          <span className="text-[#80868B] font-semibold mr-1">Quick:</span>
+          {quickQueries.map((q) => (
+            <button
+              key={q}
+              type="button"
+              onClick={() => navigate(`/search?q=${encodeURIComponent(q)}`)}
+              className="px-2.5 py-1 rounded-full bg-[#F5F7FB] hover:bg-[#E8F0FE] text-[#5F6368] hover:text-[#1A73E8] border border-[#DADCE0] transition-colors"
             >
-              <div>
-                <div className="flex items-start justify-between">
-                  <div>
-                    <h3 className="text-sm font-bold text-[#202124] flex items-center gap-1.5">
-                      {rec.name}
-                      {rec.verified && (
-                        <span className="inline-flex items-center text-[10px] font-bold text-[#188038] bg-[#E6F4EA] px-2 py-0.5 rounded-full border border-[#34A853]/30">
-                          <ShieldCheck className="w-3 h-3 mr-0.5 text-[#34A853]" />
-                          Verified
-                        </span>
-                      )}
-                    </h3>
-                    <p className="text-xs text-[#5F6368] mt-0.5 font-medium">{rec.role}</p>
-                  </div>
-                  <div className="w-8 h-8 rounded-full bg-[#E8F0FE] border border-[#1A73E8]/30 flex items-center justify-center font-bold text-xs text-[#1A73E8]">
-                    {rec.initial}
-                  </div>
-                </div>
-
-                <div className="mt-3 text-xs space-y-1.5 text-[#5F6368]">
-                  <div className="font-semibold text-[#202124]">{rec.practice}</div>
-                  <div className="flex items-center text-xs">
-                    <MapPin className="w-3.5 h-3.5 mr-1 text-[#C70234]" />
-                    {rec.location}
-                  </div>
-                  <div className="flex items-center text-xs">
-                    <Briefcase className="w-3.5 h-3.5 mr-1 text-[#1A73E8]" />
-                    {rec.experience} • {rec.courts}
-                  </div>
-                </div>
-
-                {/* AI Reasoning box */}
-                <div className="mt-3.5 bg-[#F3E8FD] border border-[#A142F4]/20 rounded-lg p-3 text-[11px] text-[#202124]">
-                  <span className="font-bold text-[#A142F4] block mb-0.5 flex items-center gap-1">
-                    <Sparkles className="w-3 h-3 text-[#A142F4]" />
-                    Why Recommended:
-                  </span>
-                  <span className="text-[#5F6368]">{rec.why}</span>
-                </div>
-              </div>
-
-              <div className="flex items-center space-x-2 pt-3 border-t border-[#DADCE0]">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() =>
-                    setViewingProfile({
-                      full_name: cleanAdvocateName(rec.name),
-                      designation: rec.role,
-                      district: rec.location,
-                      practice_areas: rec.practice.split('•').map((s) => s.trim()),
-                      courts: rec.courts.split(',').map((s) => s.trim()),
-                      is_verified: rec.verified,
-                      headline: `${rec.role} · ${rec.practice}`,
-                      bio: `${rec.experience}. ${rec.why}`,
-                    })
-                  }
-                  className="flex-1 h-8 text-xs"
-                >
-                  View Profile
-                </Button>
-                <Link to="/messages" className="flex-1">
-                  <Button variant="brand" size="sm" className="w-full h-8 text-xs">
-                    Connect
-                  </Button>
-                </Link>
-              </div>
-            </div>
+              {q}
+            </button>
           ))}
         </div>
       </section>
 
-      {/* RELEVANT COMMUNITY DISCUSSIONS */}
-      <section className="bg-white rounded-2xl border border-[#DADCE0] p-6 space-y-5 shadow-sm">
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="flex items-center gap-2 mb-0.5">
-              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#C70234] bg-[#FCE8EF] px-1.5 py-0.5 rounded">
-                03 · FORUM
-              </span>
-              <span className="text-[11px] font-bold uppercase tracking-widest text-[#80868B]">
-                PEER EXCHANGE
-              </span>
-            </div>
-            <h2 className="text-xl font-editorial text-[#202124] font-normal tracking-tight">
-              Relevant Community <span className="italic font-serif text-[#C70234]">Discussions</span>
-            </h2>
-            <p className="text-xs text-[#5F6368] mt-0.5">
-              Peer exchange on recent judgments, procedural challenges, and trial practice:
-            </p>
-          </div>
-          <Link to="/community" className="text-xs text-[#1A73E8] font-semibold hover:underline flex items-center">
-            View All
-            <ChevronRight className="w-3.5 h-3.5 ml-0.5" />
+      {/* 2. LIVE NETWORK PULSE STRIP */}
+      <section className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        {stats.map((st) => (
+          <Link
+            key={st.label}
+            to={st.to}
+            className="bg-white rounded-xl border border-[#DADCE0] px-3.5 py-2.5 hover:border-[#1A73E8] transition-colors flex flex-col"
+          >
+            <span className="text-base sm:text-lg font-bold font-mono text-[#202124]">
+              {st.value}
+            </span>
+            <span className="text-[11px] text-[#5F6368]">{st.label}</span>
           </Link>
-        </div>
+        ))}
+      </section>
 
-        <div className="space-y-3">
-          <div className="border border-[#DADCE0] border-l-4 border-l-[#EA4335] rounded-xl p-4 bg-white hover:bg-[#F8F9FA] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#EA4335] bg-[#FCE8E6] px-2 py-0.5 rounded border border-[#EA4335]/20">
-                  Criminal Law
-                </span>
-                <span className="text-sm font-semibold text-[#202124]">
-                  Electronic Evidence in Cross-Examination
-                </span>
-              </div>
-              <p className="text-xs text-[#5F6368] mt-1">
-                23 professionals participating • 147 messages • Updated 2 hours ago
-              </p>
+      {/* 3. CATEGORIZED PLATFORM HUB */}
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {platformCategories.map((cat) => (
+          <div
+            key={cat.title}
+            className="bg-white rounded-2xl border border-[#DADCE0] p-4 shadow-xs space-y-2.5"
+          >
+            <div className="flex items-center justify-between border-b border-[#F1F3F4] pb-2">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[#202124]">
+                {cat.title}
+              </h2>
+              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${cat.accent}`}>
+                {cat.badge}
+              </span>
             </div>
-            <Link to="/community">
-              <Button variant="secondary" size="sm" className="h-8 text-xs shrink-0">
-                View Discussion
-              </Button>
+
+            <div className="space-y-1">
+              {cat.items.map((item) => {
+                const Icon = item.icon
+                return (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    className="flex items-center justify-between gap-2.5 p-2 rounded-xl hover:bg-[#F5F7FB] transition-colors group"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-8 h-8 rounded-lg bg-[#F8F9FA] border border-[#DADCE0] flex items-center justify-center text-[#5F6368] group-hover:text-[#C70234] group-hover:border-[#C70234]/30 shrink-0 transition-colors">
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-[#202124] group-hover:text-[#1A73E8] truncate">
+                          {item.label}
+                        </div>
+                        <div className="text-[11px] text-[#80868B] truncate">{item.desc}</div>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-3.5 h-3.5 text-[#80868B] group-hover:text-[#1A73E8] shrink-0" />
+                  </Link>
+                )
+              })}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      {/* 4. SERVICES & KEY COURTS QUICK JUMP */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-5 bg-white rounded-2xl border border-[#DADCE0] p-4 shadow-xs space-y-2.5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#202124] flex items-center gap-1.5">
+              <Briefcase className="w-3.5 h-3.5 text-[#1A73E8]" />
+              Available Services ({legalTaxonomy.service_types.length})
+            </h2>
+            <Link to="/services" className="text-[11px] font-semibold text-[#1A73E8] hover:underline">
+              Open Hub →
             </Link>
           </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            {legalTaxonomy.service_types.map((svc) => (
+              <Link
+                key={svc.id}
+                to="/services"
+                className="text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-[#E8F0FE]/50 hover:bg-[#E8F0FE] text-[#1A73E8] border border-[#1A73E8]/20 truncate transition-colors"
+              >
+                {svc.name}
+              </Link>
+            ))}
+          </div>
+        </div>
 
-          <div className="border border-[#DADCE0] border-l-4 border-l-[#1A73E8] rounded-xl p-4 bg-white hover:bg-[#F8F9FA] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#1A73E8] bg-[#E8F0FE] px-2 py-0.5 rounded border border-[#1A73E8]/20">
-                  Corporate Law
-                </span>
-                <span className="text-sm font-semibold text-[#202124]">
-                  Recent Amendments to IBC & Insolvency Timelines
-                </span>
-              </div>
-              <p className="text-xs text-[#5F6368] mt-1">
-                15 professionals participating • 89 messages • Updated 1 day ago
-              </p>
-            </div>
-            <Link to="/community">
-              <Button variant="secondary" size="sm" className="h-8 text-xs shrink-0">
-                View Discussion
-              </Button>
+        <div className="lg:col-span-7 bg-white rounded-2xl border border-[#DADCE0] p-4 shadow-xs space-y-2.5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#202124] flex items-center gap-1.5">
+              <Building2 className="w-3.5 h-3.5 text-[#A142F4]" />
+              Jump by Court or Special Forum
+            </h2>
+            <Link to="/services" className="text-[11px] font-semibold text-[#1A73E8] hover:underline">
+              All 38 Forums →
             </Link>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {keyForums.map((forum) => (
+              <Link
+                key={forum}
+                to={`/search?q=${encodeURIComponent(forum)}`}
+                className="text-[11px] px-2.5 py-1 rounded-lg bg-[#F3E8FD]/60 hover:bg-[#F3E8FD] text-[#7B1FA2] border border-[#A142F4]/20 transition-colors"
+              >
+                {forum}
+              </Link>
+            ))}
           </div>
         </div>
       </section>
-
-      {/* YOUR RECENT ACTIVITY */}
-      <section className="bg-white rounded-2xl border border-[#DADCE0] p-6 space-y-3 shadow-sm">
-        <div className="flex items-center gap-2 mb-1">
-          <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#C70234] bg-[#FCE8EF] px-1.5 py-0.5 rounded">
-            04 · TIMELINE
-          </span>
-          <h2 className="text-[11px] font-bold uppercase tracking-widest text-[#80868B]">
-            RECENT ACTIVITY LOG
-          </h2>
-        </div>
-        <ul className="space-y-2.5 text-xs text-[#5F6368]">
-          <li className="flex items-center">
-            <span className="w-2 h-2 rounded-full bg-[#1A73E8] mr-3" />
-            Connected with Veera (3 days ago)
-          </li>
-          <li className="flex items-center">
-            <span className="w-2 h-2 rounded-full bg-[#34A853] mr-3" />
-            Participated in &ldquo;Bail Bond Calculation&rdquo; practice discussion (1 week ago)
-          </li>
-          <li className="flex items-center">
-            <span className="w-2 h-2 rounded-full bg-[#A142F4] mr-3" />
-            Received referral request from Sanjay for Sessions Court counsel (5 days ago)
-          </li>
-        </ul>
-      </section>
-      <AdvocateProfileModal
-        advocate={viewingProfile}
-        onClose={() => setViewingProfile(null)}
-      />
     </div>
   )
 }

@@ -45,6 +45,7 @@ export interface CardHighlightedTableProps<T extends { id: string | number }> {
   rowActions?: (row: T) => React.ReactNode
   pageSizeOptions?: number[]
   initialPageSize?: number
+  searchable?: boolean
   searchPlaceholder?: string
   emptyMessage?: string
   className?: string
@@ -67,6 +68,7 @@ export function CardHighlightedTable<T extends { id: string | number }>({
   rowActions,
   pageSizeOptions = [5, 10, 20, 50],
   initialPageSize = 10,
+  searchable = true,
   searchPlaceholder = 'Search in table...',
   emptyMessage = 'No matching records found.',
   className,
@@ -240,32 +242,34 @@ export function CardHighlightedTable<T extends { id: string | number }>({
       {/* ──────────────── Table Header Container ──────────────── */}
       <div
         className={cn(
-          'p-4 sm:p-5 rounded-t-xl transition-colors shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4',
+          'px-4 py-3 rounded-xl transition-colors shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5',
           currentHeaderTheme.bg,
           currentHeaderTheme.text
         )}
       >
-        <div>
-          {title && <h2 className="text-lg sm:text-xl font-bold tracking-tight">{title}</h2>}
-          {subtitle && <p className="text-xs opacity-90 mt-0.5">{subtitle}</p>}
+        <div className="min-w-0">
+          {title && <h2 className="text-sm sm:text-base font-bold tracking-tight truncate">{title}</h2>}
+          {subtitle && <p className="text-[11px] opacity-85 truncate">{subtitle}</p>}
         </div>
 
         {/* Global Toolbar */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex items-center gap-2 shrink-0">
           {/* Global Search Bar */}
-          <div className="relative min-w-[200px] sm:min-w-[240px]">
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value)
-                setCurrentPage(1)
-              }}
-              placeholder={searchPlaceholder}
-              className="w-full pl-9 pr-3 py-1.5 bg-white/15 hover:bg-white/20 focus:bg-white focus:text-[#202124] text-white placeholder-white/70 rounded-lg text-xs border border-white/25 focus:outline-none focus:ring-2 focus:ring-white transition-all"
-            />
-            <Search className="w-4 h-4 absolute left-2.5 top-2 opacity-80 pointer-events-none" />
-          </div>
+          {searchable && (
+            <div className="relative min-w-[180px] sm:min-w-[220px]">
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value)
+                  setCurrentPage(1)
+                }}
+                placeholder={searchPlaceholder}
+                className="w-full pl-8 pr-3 py-1.5 bg-white/15 hover:bg-white/20 focus:bg-white focus:text-[#202124] text-white placeholder-white/70 rounded-lg text-xs border border-white/25 focus:outline-none focus:ring-2 focus:ring-white transition-all"
+              />
+              <Search className="w-3.5 h-3.5 absolute left-2.5 top-2 opacity-80 pointer-events-none" />
+            </div>
+          )}
 
           {/* Column Visibility Toggle */}
           <div className="relative">

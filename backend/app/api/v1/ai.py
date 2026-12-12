@@ -1,12 +1,13 @@
 from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select, func
 from typing import Optional
 from uuid import UUID
 import json
 
 from app.core.database import get_db
 from app.core.security import get_current_user, get_optional_user
-from app.models.user import User
+from app.models.user import User, AuditLog, DirectoryRecord, ProfessionalProfile
 from app.schemas.ai import AskNetworkRequest, AskNetworkResponse, AIExtractRequest, AIExtractResponse, AIExtractedDraft
 from app.agents.discovery import run_discovery_agent, extract_profile_from_text
 from app.core.audit import write_audit_log
@@ -89,6 +90,52 @@ async def extract_profile_ai(
         needs_user_confirmation=True,
         unmatched_terms=extracted.get("unmatched_terms", []),
     )
+
+
+@router.get("/activity")
+async def get_ai_activity(
+    limit: int = 50,
+    db: AsyncSession = Depends(get_db),
+):
+    """Return live AI audit events and grounded database index stats."""
+    logs_res = await db.execute(
+        select(AuditLog)
+        .where(AuditLog.event_type.like("AI_%"))
+        .order_by(AuditLog.created_at.desc())
+        .limit(min(limit, 100))
+    )
+    logs = logs_res.scalars().all()
+
+    total_advocates = (await db.execute(select(func.count(DirectoryRecord.id)))).scalar() or 0
+    total_districts = (
+        await db.execute(select(func.count(func.distinct(DirectoryRecord.district_name))))
+    ).scalar() or 0
+    total_bars = (
+        await db.execute(select(func.count(func.distinct(DirectoryRecord.bar_association_name))))
+    ).scalar() or 0
+    verified_profiles = (
+        await db.execute(select(func.count(ProfessionalProfile.id)))
+    ).scalar() or 0
+
+    return {
+        "stats": {
+            "total_advocates": total_advocates,
+            "total_districts": total_districts,
+            "total_bars": total_bars,
+            "verified_profiles": verified_profiles,
+            "total_ai_events": len(logs),
+        },
+        "events": [
+            {
+                "id": str(log.id),
+                "event_type": log.event_type,
+                "entity_name": log.entity_name,
+                "metadata": log.__dict__.get("metadata") if isinstance(log.__dict__.get("metadata"), dict) else {},
+                "created_at": log.created_at.isoformat() if log.created_at else None,
+            }
+            for log in logs
+        ],
+    }
 
 
 @router.websocket("/stream")

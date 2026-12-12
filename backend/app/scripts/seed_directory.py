@@ -229,9 +229,11 @@ async def seed_directory_records(db: AsyncSession, data_path: Optional[str] = No
             for e, n, g, b, d in SAMPLE_ADVOCATES
         ]
 
-    # Pre-load existing enrollment numbers for fast bulk deduplication
+    # Pre-load existing enrollment numbers for fast bulk deduplication (case/space insensitive)
     existing_res = await db.execute(select(DirectoryRecord.enrollment_number))
-    existing_enrollments = set(existing_res.scalars().all())
+    existing_enrollments = {
+        (e or "").strip().upper().replace(" ", "") for e in existing_res.scalars().all()
+    }
 
     # Auto-add any new district names from imported data
     existing_dist_res = await db.execute(select(District.name))
@@ -249,9 +251,10 @@ async def seed_directory_records(db: AsyncSession, data_path: Optional[str] = No
     batch: list[DirectoryRecord] = []
     inserted = 0
     for enrollment, name, gender, bar_assoc, district, source_name in records:
-        if enrollment in existing_enrollments:
+        norm_en = enrollment.strip().upper().replace(" ", "")
+        if norm_en in existing_enrollments:
             continue
-        existing_enrollments.add(enrollment)
+        existing_enrollments.add(norm_en)
         batch.append(DirectoryRecord(
             enrollment_number=enrollment,
             full_name=name,

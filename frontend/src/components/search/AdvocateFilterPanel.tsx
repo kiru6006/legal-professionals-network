@@ -115,7 +115,7 @@ export const AdvocateFilterPanel: React.FC<AdvocateFilterPanelProps> = ({
   return (
     <aside className="bg-white rounded-2xl border border-[#DADCE0] shadow-xs overflow-hidden">
       {/* Header (acts as collapsible toggle on mobile) */}
-      <div className="px-4 py-3 border-b border-[#DADCE0] flex items-center justify-between bg-[#F8F9FA]">
+      <div className="px-3.5 py-2.5 border-b border-[#DADCE0] flex items-center justify-between bg-[#F8F9FA]">
         <button
           type="button"
           onClick={() => setMobileExpanded((v) => !v)}
@@ -148,7 +148,7 @@ export const AdvocateFilterPanel: React.FC<AdvocateFilterPanelProps> = ({
       {/* Filter Sections */}
       <div className={`${mobileExpanded ? 'block' : 'hidden lg:block'} divide-y divide-[#DADCE0]`}>
         {/* 1. District Checkboxes */}
-        <div className="p-3.5 space-y-2.5">
+        <div className="p-2.5 space-y-2">
           <button
             type="button"
             onClick={() => setOpenSections((s) => ({ ...s, districts: !s.districts }))}
@@ -170,7 +170,7 @@ export const AdvocateFilterPanel: React.FC<AdvocateFilterPanelProps> = ({
                   className="w-full pl-7 pr-2 py-1.5 text-xs border border-[#DADCE0] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1A73E8]"
                 />
               </div>
-              <div className="max-h-44 overflow-y-auto space-y-1 pr-1">
+              <div className="max-h-36 overflow-y-auto space-y-0.5 pr-1">
                 {loading && districts.length === 0 ? (
                   <p className="text-[11px] text-[#80868B] py-1">Loading districts...</p>
                 ) : filteredDistricts.length === 0 ? (
@@ -200,7 +200,7 @@ export const AdvocateFilterPanel: React.FC<AdvocateFilterPanelProps> = ({
         </div>
 
         {/* 2. Bar Association Checkboxes */}
-        <div className="p-3.5 space-y-2.5">
+        <div className="p-2.5 space-y-2">
           <button
             type="button"
             onClick={() => setOpenSections((s) => ({ ...s, bars: !s.bars }))}
@@ -222,7 +222,7 @@ export const AdvocateFilterPanel: React.FC<AdvocateFilterPanelProps> = ({
                   className="w-full pl-7 pr-2 py-1.5 text-xs border border-[#DADCE0] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1A73E8]"
                 />
               </div>
-              <div className="max-h-48 overflow-y-auto space-y-1 pr-1">
+              <div className="max-h-40 overflow-y-auto space-y-0.5 pr-1">
                 {loading && barAssociations.length === 0 ? (
                   <p className="text-[11px] text-[#80868B] py-1">Loading associations...</p>
                 ) : filteredBars.length === 0 ? (
@@ -263,7 +263,7 @@ export const AdvocateFilterPanel: React.FC<AdvocateFilterPanelProps> = ({
         </div>
 
         {/* 3. Enrollment Year Checkboxes */}
-        <div className="p-3.5 space-y-2.5">
+        <div className="p-2.5 space-y-2">
           <button
             type="button"
             onClick={() => setOpenSections((s) => ({ ...s, years: !s.years }))}
@@ -285,7 +285,7 @@ export const AdvocateFilterPanel: React.FC<AdvocateFilterPanelProps> = ({
                   className="w-full pl-7 pr-2 py-1.5 text-xs border border-[#DADCE0] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1A73E8]"
                 />
               </div>
-              <div className="max-h-40 overflow-y-auto space-y-1 pr-1">
+              <div className="max-h-32 overflow-y-auto space-y-0.5 pr-1">
                 {loading && years.length === 0 ? (
                   <p className="text-[11px] text-[#80868B] py-1">Loading years...</p>
                 ) : filteredYears.length === 0 ? (

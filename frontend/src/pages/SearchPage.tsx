@@ -136,15 +136,15 @@ export const SearchPage: React.FC = () => {
     filters.years.length > 0
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-4 max-w-7xl mx-auto">
       {/* Top Search Input Bar */}
-      <div className="bg-white rounded-2xl border border-[#DADCE0] border-t-4 border-t-[#C70234] p-5 sm:p-6 shadow-sm">
+      <div className="bg-white rounded-xl border border-[#DADCE0] border-t-4 border-t-[#C70234] p-4 shadow-xs">
         <form
           onSubmit={(e) => {
             e.preventDefault()
             executeSearch(query, filters)
           }}
-          className="space-y-3.5"
+          className="space-y-2.5"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-bold uppercase tracking-widest text-[#A142F4] bg-[#F3E8FD] px-2.5 py-1 rounded-full border border-[#A142F4]/20 flex items-center">
@@ -167,19 +167,19 @@ export const SearchPage: React.FC = () => {
           </div>
 
           <div className="relative">
-            <SearchIcon className="w-4 h-4 text-[#80868B] absolute left-3.5 top-4" />
+            <SearchIcon className="w-4 h-4 text-[#80868B] absolute left-3 top-3" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search advocates by name, enrollment no, district, court, or legal requirement..."
-              className="w-full pl-10 pr-28 sm:pr-36 py-3.5 bg-white border border-[#DADCE0] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#1A73E8] focus:border-[#1A73E8] text-[#202124] placeholder-[#80868B] shadow-xs"
+              className="w-full pl-9 pr-24 sm:pr-32 py-2.5 bg-white border border-[#DADCE0] rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1A73E8] focus:border-[#1A73E8] text-[#202124] placeholder-[#80868B]"
             />
             <Button
               type="submit"
               variant="primary"
               disabled={loading || (!query.trim() && !hasActiveFilters)}
-              className="absolute right-2 top-2 h-9 px-4 sm:px-5 text-xs font-semibold"
+              className="absolute right-1.5 top-1.5 h-8 px-4 text-xs font-semibold"
             >
               {loading ? (
                 <>
@@ -210,7 +210,7 @@ export const SearchPage: React.FC = () => {
       </div>
 
       {/* Main Content: Checkbox Filter Sidebar + Live Results */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div className="lg:col-span-3">
           <AdvocateFilterPanel filters={filters} onChange={setFilters} />
         </div>

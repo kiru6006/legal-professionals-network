@@ -67,6 +67,37 @@ function handleMockRequest(url: string, _method: string, data?: any, params?: an
     return { data: res, status: 200, statusText: 'OK' }
   }
 
+  // 6. AI Activity: /ai/activity
+  if (cleanUrl.startsWith('ai/activity')) {
+    return {
+      data: {
+        stats: {
+          total_advocates: 80623,
+          total_districts: 55,
+          total_bars: 2048,
+          verified_profiles: 2,
+          total_ai_events: 2,
+        },
+        events: [
+          {
+            id: 'evt-1',
+            event_type: 'AI_SEARCH_PERFORMED',
+            entity_name: 'AIInteraction',
+            metadata: {
+              prompt: 'Criminal lawyer in Salem for Sessions Court',
+              intent_detected: 'PROFESSIONAL_DISCOVERY',
+              recommendations_count: 19,
+              confidence: 0.92,
+            },
+            created_at: new Date().toISOString(),
+          },
+        ],
+      },
+      status: 200,
+      statusText: 'OK',
+    }
+  }
+
   return { data: { message: 'OK' }, status: 200, statusText: 'OK' }
 }
 

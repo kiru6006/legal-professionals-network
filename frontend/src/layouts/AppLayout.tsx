@@ -11,7 +11,6 @@ import {
   Scale,
   Menu,
   X,
-  Palette,
   Smartphone,
   Monitor
 } from 'lucide-react'
@@ -28,7 +27,6 @@ export const AppLayout: React.FC = () => {
     { label: 'Services', path: '/services', icon: <Briefcase className="w-4 h-4 mr-2" /> },
     { label: 'Messages', path: '/messages', icon: <MessageSquare className="w-4 h-4 mr-2" /> },
     { label: 'AI Activity', path: '/activity', icon: <Activity className="w-4 h-4 mr-2" /> },
-    { label: 'Design System', path: '/design-system', icon: <Palette className="w-4 h-4 mr-2 text-[#C70234]" /> },
   ]
 
   const mobileTabs = [
@@ -209,8 +207,8 @@ export const AppLayout: React.FC = () => {
       <main
         className={
           mobilePreview
-            ? 'flex-1 overflow-y-auto px-3 py-4 pb-20'
-            : 'flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 pb-24 md:pb-10'
+            ? 'flex-1 overflow-y-auto px-3 py-3 pb-20'
+            : 'flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-5 pb-24 md:pb-8'
         }
       >
         <Outlet />
@@ -222,10 +220,6 @@ export const AppLayout: React.FC = () => {
           <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
             <p>© 2026 Legal Network. Professional Network for Indian Legal Practitioners.</p>
             <div className="flex flex-wrap items-center justify-center gap-4 text-xs">
-              <Link to="/design-system" className="text-[#5F6368] hover:text-[#C70234] flex items-center transition-colors font-semibold">
-                <Palette className="w-3.5 h-3.5 mr-1 text-[#C70234]" />
-                UI Design System Showcase
-              </Link>
               <Link to="/activity" className="text-[#5F6368] hover:text-[#1A73E8] flex items-center transition-colors">
                 <Activity className="w-3.5 h-3.5 mr-1 text-[#1A73E8]" />
                 AI Activity & Transparency

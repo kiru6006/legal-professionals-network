@@ -142,29 +142,25 @@ export const DirectoryPage: React.FC = () => {
   ]
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto">
-      {/* Header Info */}
-      <div className="border-b border-[#DADCE0] pb-6">
-        <div className="flex items-center gap-2 mb-1.5">
-          <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-[#C70234] bg-[#FCE8EF] px-2 py-0.5 rounded border border-[#C70234]/20">
-            01 · BAR ROLLS
-          </span>
-          <span className="text-[11px] font-bold uppercase tracking-widest text-[#80868B]">
-            PUBLIC ADVOCATE DIRECTORY
-          </span>
+    <div className="space-y-4 max-w-7xl mx-auto">
+      {/* Compact Header + Single Live Search Bar */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#DADCE0] pb-3.5">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 mb-0.5">
+            <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#C70234] bg-[#FCE8EF] px-2 py-0.5 rounded border border-[#C70234]/20">
+              BAR ROLLS
+            </span>
+            <span className="text-[10px] font-bold uppercase tracking-widest text-[#80868B]">
+              80,600+ TAMIL NADU ADVOCATES
+            </span>
+          </div>
+          <h1 className="text-xl sm:text-2xl font-editorial text-[#202124] font-normal tracking-tight">
+            Tamil Nadu Advocate <span className="italic font-serif text-[#C70234]">Directory</span>
+          </h1>
         </div>
-        <h1 className="text-3xl font-editorial text-[#202124] font-normal tracking-tight">
-          Tamil Nadu Advocate <span className="italic font-serif text-[#C70234]">Directory</span>
-        </h1>
-        <p className="text-xs text-[#5F6368] mt-1">
-          Official Tamil Nadu Bar Council enrollments with verified status, bar affiliations, and deterministic identity verification.
-        </p>
-      </div>
 
-      {/* Server-side Search Bar across 80,600+ synced advocates */}
-      <div className="bg-white rounded-xl border border-[#DADCE0] p-3.5 sm:p-4 shadow-xs">
-        <div className="relative">
-          <Search className="w-4 h-4 text-[#80868B] absolute left-3 top-3" />
+        <div className="relative w-full md:w-96 shrink-0">
+          <Search className="w-4 h-4 text-[#80868B] absolute left-3 top-2.5" />
           <input
             type="text"
             value={searchQuery}
@@ -172,14 +168,14 @@ export const DirectoryPage: React.FC = () => {
               setPage(0)
               setSearchQuery(e.target.value)
             }}
-            placeholder="Search 80,600+ advocates by name, enrollment no, district, or bar association..."
-            className="w-full pl-9 pr-3 py-2.5 text-xs sm:text-sm border border-[#DADCE0] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1A73E8] text-[#202124]"
+            placeholder="Search name, enrollment no, district, bar..."
+            className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-white border border-[#DADCE0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1A73E8] text-[#202124] shadow-2xs"
           />
         </div>
       </div>
 
       {/* Filter Checkboxes + Results Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div className="lg:col-span-3">
           <AdvocateFilterPanel
             filters={filters}
@@ -190,21 +186,21 @@ export const DirectoryPage: React.FC = () => {
           />
         </div>
 
-        <div className="lg:col-span-9 space-y-4">
+        <div className="lg:col-span-9 space-y-3">
 
       {/* Desktop Table */}
       <div className="hidden md:block">
         <CardHighlightedTable
           title="Bar Council Enrollment Registry"
-          subtitle="Live synced Tamil Nadu Bar Council records with verified credentials and claim actions"
+          subtitle="Live synced Tamil Nadu Bar Council records"
           columns={columns}
           data={records}
           headerTheme="crimson"
           getRowIndicatorColor={(row) => (row.is_claimed ? 'green' : 'blue')}
           isLoading={loading}
+          searchable={false}
           initialPageSize={1000}
           pageSizeOptions={[100, 500, 1000]}
-          searchPlaceholder="Filter current page..."
           rowActions={(row) => (
             <div className="flex items-center gap-1.5">
               <Button
