@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import {
   Sparkles,
   Scale,
@@ -59,9 +59,8 @@ export const ServicesPage: React.FC = () => {
     legalTaxonomy.courts_and_forums.find((c) => c.id === selectedForumCategory) ||
     legalTaxonomy.courts_and_forums[0]
 
-  const handleFindMatches = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoadingMatch(true)
+  const fetchServiceMatches = async (showSpinner = true) => {
+    if (showSpinner) setLoadingMatch(true)
     try {
       const svcName =
         legalTaxonomy.service_types.find((s) => s.id === selectedServiceType)?.name || ''
@@ -77,17 +76,48 @@ export const ServicesPage: React.FC = () => {
       const res = await api.post('/ai/ask-network', {
         query: queryParts.join(' '),
         include_unclaimed: true,
-        limit: 12,
+        limit: 1000,
         districts: districtInput.trim() ? [districtInput.trim()] : undefined,
       })
 
-      setMatchedResults(res.data.recommendations || [])
+      const recs = res.data.recommendations || []
+      if (recs.length > 0) {
+        setMatchedResults(recs)
+      } else {
+        const dirRes = await api.get('/directory', {
+          params: {
+            limit: 1000,
+            district: districtInput.trim() || undefined,
+          },
+        })
+        setMatchedResults(
+          (dirRes.data || []).map((r: any) => ({
+            profile_id: r.id,
+            full_name: r.full_name,
+            enrollment_number: r.enrollment_number,
+            district: r.district_name || r.district,
+            bar_association: r.bar_association_name,
+            primary_court: r.bar_association_name,
+            is_verified: Boolean(r.is_claimed),
+            match_reasons: [`Registered in ${r.district_name || 'Tamil Nadu'} (${r.enrollment_number})`],
+          }))
+        )
+      }
     } catch (err) {
       console.error('Service matching failed', err)
       setMatchedResults([])
     } finally {
       setLoadingMatch(false)
     }
+  }
+
+  useEffect(() => {
+    fetchServiceMatches(true)
+  }, [selectedServiceType, selectedPracticeArea])
+
+  const handleFindMatches = async (e: React.FormEvent) => {
+    e.preventDefault()
+    await fetchServiceMatches(true)
   }
 
   const handleAction = (id: string, action: 'accepted' | 'declined') => {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import {
   MapPin,
   ShieldCheck,
@@ -16,6 +16,7 @@ import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { AdvocateProfileModal, AdvocatePopupInput } from '@/components/profile/AdvocateProfileModal'
 import legalTaxonomy from '@/data/legalTaxonomy.json'
+import { api } from '@/lib/api'
 import { cleanAdvocateName } from '@/lib/utils'
 
 interface PeerAdvocate {
@@ -167,7 +168,28 @@ export const NetworkPage: React.FC = () => {
   const [joinedCircles, setJoinedCircles] = useState<string[]>(['criminal_law', 'constitutional_writ'])
   const [selectedCircleId, setSelectedCircleId] = useState<string>('criminal_law')
   const [filterArea, setFilterArea] = useState<string>('all')
+  const [circleDirectory, setCircleDirectory] = useState<any[]>([])
+  const [loadingCircle, setLoadingCircle] = useState(false)
   const [viewingProfile, setViewingProfile] = useState<AdvocatePopupInput | null>(null)
+
+  useEffect(() => {
+    let active = true
+    const loadCircleDirectory = async () => {
+      try {
+        setLoadingCircle(true)
+        const res = await api.get('/directory', { params: { limit: 1000, offset: 0 } })
+        if (active) setCircleDirectory(res.data || [])
+      } catch (err) {
+        console.error('Failed to load circle directory', err)
+      } finally {
+        if (active) setLoadingCircle(false)
+      }
+    }
+    loadCircleDirectory()
+    return () => {
+      active = false
+    }
+  }, [selectedCircleId])
 
   const handleAccept = (adv: PeerAdvocate) => {
     setPending((p) => p.filter((x) => x.enrollment_number !== adv.enrollment_number))
@@ -493,7 +515,7 @@ export const NetworkPage: React.FC = () => {
                 <div>
                   <h2 className="text-base font-bold text-[#202124]">{activeCircle.name} Circle</h2>
                   <p className="text-xs text-[#5F6368]">
-                    {activeCircle.case_types.length} specialized case types · {peersInActiveCircle.length} mapped network peers
+                    {activeCircle.case_types.length} specialized case types · {peersInActiveCircle.length} direct peers · {circleDirectory.length.toLocaleString()} Bar Council advocates loaded
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -566,6 +588,51 @@ export const NetworkPage: React.FC = () => {
                 ))}
               </div>
             )}
+
+            {/* 1,000 Live Bar Council Advocates for Selected Practice Circle */}
+            <div className="bg-white rounded-xl border border-[#DADCE0] overflow-hidden">
+              <div className="px-4 py-2.5 border-b border-[#DADCE0] bg-[#F8F9FA] flex items-center justify-between text-xs">
+                <span className="font-bold text-[#202124]">
+                  Bar Council Advocates — {activeCircle.name} ({circleDirectory.length.toLocaleString()} loaded)
+                </span>
+                {loadingCircle && <span className="text-[11px] text-[#5F6368]">Loading 1,000...</span>}
+              </div>
+              <div className="divide-y divide-[#F1F3F4] max-h-[520px] overflow-y-auto">
+                {circleDirectory.map((row) => (
+                  <div
+                    key={row.id}
+                    className="px-4 py-2.5 flex items-center justify-between gap-2 hover:bg-[#F8F9FA] text-xs"
+                  >
+                    <div className="min-w-0">
+                      <span className="font-semibold text-[#202124] truncate block">
+                        {cleanAdvocateName(row.full_name)}
+                      </span>
+                      <span className="text-[11px] text-[#5F6368] block truncate">
+                        <span className="font-mono">{row.enrollment_number}</span> · {row.district_name || row.district} · {row.bar_association_name}
+                      </span>
+                    </div>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() =>
+                        setViewingProfile({
+                          id: row.id,
+                          full_name: cleanAdvocateName(row.full_name),
+                          enrollment_number: row.enrollment_number,
+                          district: row.district_name || row.district,
+                          bar_association: row.bar_association_name,
+                          practice_areas: [activeCircle.name],
+                          is_verified: Boolean(row.is_claimed),
+                        })
+                      }
+                      className="h-7 text-[11px] shrink-0"
+                    >
+                      View Profile
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       )}

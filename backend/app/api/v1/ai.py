@@ -94,7 +94,7 @@ async def extract_profile_ai(
 
 @router.get("/activity")
 async def get_ai_activity(
-    limit: int = 50,
+    limit: int = 1000,
     db: AsyncSession = Depends(get_db),
 ):
     """Return live AI audit events and grounded database index stats."""
@@ -102,7 +102,7 @@ async def get_ai_activity(
         select(AuditLog)
         .where(AuditLog.event_type.like("AI_%"))
         .order_by(AuditLog.created_at.desc())
-        .limit(min(limit, 100))
+        .limit(min(limit, 1000))
     )
     logs = logs_res.scalars().all()
 

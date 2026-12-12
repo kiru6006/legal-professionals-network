@@ -36,7 +36,54 @@ export const SearchPage: React.FC = () => {
         activeFilters.years.length > 0
 
       if (!q && !hasFilters) {
-        setResult(null)
+        // Load default 1000 live advocates from DB when no query/filter is entered
+        setLoading(true)
+        setError(null)
+        try {
+          const dirRes = await api.get('/directory', { params: { limit: 1000, offset: 0 } })
+          const rows = dirRes.data || []
+          const candidates: RecommendedCandidate[] = rows.map((rec: any) => ({
+            profile_id: rec.id,
+            full_name: rec.full_name,
+            enrollment_number: rec.enrollment_number,
+            primary_district: rec.district_name || rec.district,
+            years_of_experience: undefined,
+            confidence_score: 0.9,
+            confidence_tier: 'HIGH',
+            matching_practice_areas: [],
+            matching_courts: rec.bar_association_name ? [rec.bar_association_name] : [],
+            matching_services: [],
+            grounding_reasons: [
+              {
+                claim: `Enrolled in Tamil Nadu Bar Council (${rec.enrollment_number})`,
+                source_field: 'directory',
+                verified: Boolean(rec.is_claimed),
+              },
+            ],
+            information_gaps: [],
+            is_bar_verified: Boolean(rec.is_claimed),
+          }))
+          setResult({
+            query: '',
+            interpreted_intent: {
+              raw_query: '',
+              practice_areas: [],
+              court_names: [],
+              districts: [],
+              service_names: [],
+              urgency_tier: 'NORMAL',
+              reasoning_summary: 'Showing 1,000 live Bar Council advocates (type or check filters to narrow)',
+            },
+            total_matches: candidates.length,
+            candidates,
+            search_mode: 'deterministic_grounded',
+          })
+        } catch (err) {
+          console.error(err)
+          setError('Could not fetch advocates from database.')
+        } finally {
+          setLoading(false)
+        }
         return
       }
 

@@ -70,7 +70,7 @@ export const ActivityPage: React.FC = () => {
   const fetchActivity = async () => {
     try {
       setLoading(true)
-      const res = await api.get('/ai/activity', { params: { limit: 50 } })
+      const res = await api.get('/ai/activity', { params: { limit: 1000 } })
       setStats(res.data.stats || null)
       setEvents(res.data.events || [])
     } catch (err) {
