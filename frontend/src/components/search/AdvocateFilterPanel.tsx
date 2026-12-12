@@ -59,7 +59,7 @@ export const AdvocateFilterPanel: React.FC<AdvocateFilterPanelProps> = ({
 
   useEffect(() => {
     let active = true
-    const timer = setTimeout(async () => {
+    const fetchFacets = async () => {
       try {
         setLoading(true)
         const params: Record<string, string> = {}
@@ -89,10 +89,10 @@ export const AdvocateFilterPanel: React.FC<AdvocateFilterPanelProps> = ({
       } finally {
         if (active) setLoading(false)
       }
-    }, 250)
+    }
+    fetchFacets()
     return () => {
       active = false
-      clearTimeout(timer)
     }
   }, [trimmedQuery, filters.districts.join(','), filters.barAssociations.join(','), filters.years.join(',')])
 

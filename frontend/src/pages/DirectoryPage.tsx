@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { MapPin, CheckCircle, Award, Search, ChevronLeft, ChevronRight } from 'lucide-react'
+import { MapPin, CheckCircle, Award, Search, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { DirectoryRecord } from '@/types'
 import { api } from '@/lib/api'
 import { Button } from '@/components/ui/Button'
@@ -16,7 +16,9 @@ export const DirectoryPage: React.FC = () => {
   const [searchParams] = useSearchParams()
   const [records, setRecords] = useState<DirectoryRecord[]>([])
   const [loading, setLoading] = useState(true)
-  const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '')
+  const initialQ = searchParams.get('q') || ''
+  const [searchQuery, setSearchQuery] = useState(initialQ)
+  const [appliedQuery, setAppliedQuery] = useState(initialQ)
   const [filters, setFilters] = useState<AdvocateFilters>({
     districts: [],
     barAssociations: [],
@@ -28,11 +30,19 @@ export const DirectoryPage: React.FC = () => {
   const [claimSuccess, setClaimSuccess] = useState(false)
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      fetchDirectory(searchQuery, filters, page)
-    }, 250)
-    return () => clearTimeout(timer)
-  }, [searchQuery, filters, page])
+    fetchDirectory(appliedQuery, filters, page)
+  }, [appliedQuery, filters, page])
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    const next = searchQuery.trim()
+    setPage(0)
+    if (next === appliedQuery) {
+      fetchDirectory(next, filters, 0)
+    } else {
+      setAppliedQuery(next)
+    }
+  }
 
   const fetchDirectory = async (q = '', activeFilters: AdvocateFilters = filters, pageNum = 0) => {
     try {
@@ -161,19 +171,40 @@ export const DirectoryPage: React.FC = () => {
           </h1>
         </div>
 
-        <div className="relative w-full md:w-96 shrink-0">
-          <Search className="w-4 h-4 text-[#80868B] absolute left-3 top-2.5" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => {
-              setPage(0)
-              setSearchQuery(e.target.value)
-            }}
-            placeholder="Search name, enrollment no, district, bar..."
-            className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-white border border-[#DADCE0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1A73E8] text-[#202124] shadow-2xs"
-          />
-        </div>
+        <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 w-full md:w-[440px] shrink-0">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-[#80868B] absolute left-3 top-2.5" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search name, enrollment no, district, bar..."
+              className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm bg-white border border-[#DADCE0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1A73E8] text-[#202124] shadow-2xs"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('')
+                  setAppliedQuery('')
+                  setPage(0)
+                }}
+                aria-label="Clear search"
+                className="absolute right-2.5 top-2.5 text-[#80868B] hover:text-[#202124]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={loading}
+            className="h-9 px-4 text-xs font-semibold shrink-0"
+          >
+            {loading ? 'Searching...' : 'Search'}
+          </Button>
+        </form>
       </div>
 
       {/* Filter Checkboxes + Results Layout */}
@@ -181,7 +212,7 @@ export const DirectoryPage: React.FC = () => {
         <div className="lg:col-span-3">
           <AdvocateFilterPanel
             filters={filters}
-            searchQuery={searchQuery}
+            searchQuery={appliedQuery}
             onChange={(next) => {
               setPage(0)
               setFilters(next)

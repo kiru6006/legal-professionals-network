@@ -18,6 +18,7 @@ export const SearchPage: React.FC = () => {
   const initialQuery = searchParams.get('q') || ''
 
   const [query, setQuery] = useState(initialQuery)
+  const [appliedQuery, setAppliedQuery] = useState(initialQuery)
   const [filters, setFilters] = useState<AdvocateFilters>({
     districts: [],
     barAssociations: [],
@@ -162,13 +163,10 @@ export const SearchPage: React.FC = () => {
     []
   )
 
-  // Live debounced DB search whenever query text or checkbox filters change
+  // Fetch from DB on submit (appliedQuery) or when checkbox filters change
   useEffect(() => {
-    const timer = setTimeout(() => {
-      executeSearch(query, filters)
-    }, 300)
-    return () => clearTimeout(timer)
-  }, [query, filters, executeSearch])
+    executeSearch(appliedQuery, filters)
+  }, [appliedQuery, filters, executeSearch])
 
   const sampleQueries = [
     'Find a criminal lawyer in Salem',
@@ -189,7 +187,12 @@ export const SearchPage: React.FC = () => {
         <form
           onSubmit={(e) => {
             e.preventDefault()
-            executeSearch(query, filters)
+            const next = query.trim()
+            if (next === appliedQuery) {
+              executeSearch(next, filters)
+            } else {
+              setAppliedQuery(next)
+            }
           }}
           className="space-y-2.5"
         >
@@ -198,13 +201,13 @@ export const SearchPage: React.FC = () => {
               <Sparkles className="w-3.5 h-3.5 mr-1.5 text-[#A142F4]" />
               Live Advocate Search &amp; Filters
             </span>
-            {(query || hasActiveFilters) && (
+            {(query || appliedQuery || hasActiveFilters) && (
               <button
                 type="button"
                 onClick={() => {
                   setQuery('')
+                  setAppliedQuery('')
                   setFilters({ districts: [], barAssociations: [], years: [] })
-                  setResult(null)
                 }}
                 className="text-xs text-[#1A73E8] hover:underline font-semibold"
               >
@@ -225,7 +228,7 @@ export const SearchPage: React.FC = () => {
             <Button
               type="submit"
               variant="primary"
-              disabled={loading || (!query.trim() && !hasActiveFilters)}
+              disabled={loading}
               className="absolute right-1.5 top-1.5 h-8 px-4 text-xs font-semibold"
             >
               {loading ? (
@@ -246,7 +249,10 @@ export const SearchPage: React.FC = () => {
               <button
                 key={idx}
                 type="button"
-                onClick={() => setQuery(sample)}
+                onClick={() => {
+                  setQuery(sample)
+                  setAppliedQuery(sample)
+                }}
                 className="bg-[#F5F7FB] hover:bg-[#E8F0FE] text-[#5F6368] hover:text-[#1A73E8] px-2.5 py-1 rounded-lg border border-[#DADCE0] transition-colors"
               >
                 &ldquo;{sample}&rdquo;
@@ -259,7 +265,7 @@ export const SearchPage: React.FC = () => {
       {/* Main Content: Checkbox Filter Sidebar + Live Results */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div className="lg:col-span-3">
-          <AdvocateFilterPanel filters={filters} searchQuery={query} onChange={setFilters} />
+          <AdvocateFilterPanel filters={filters} searchQuery={appliedQuery} onChange={setFilters} />
         </div>
 
         <div className="lg:col-span-9 space-y-4">
